@@ -1,5 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Hero from '../components/Hero.astro';
+import BookingSection from '../components/BookingSection.astro';
 ---
 
-<Layout />
+<Layout>
+	<SiteHeader slot="header" />
+	<Hero />
+	<BookingSection />
+</Layout>

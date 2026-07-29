@@ -1,5 +1,7 @@
 # Design System Master File
 
+**Источник правды — CLAUDE.md. Этот файл описывает принятые решения, а не предлагает свои.**
+
 > **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
 > If that file exists, its rules **override** this Master file.
 > If not, strictly follow the rules below.
@@ -7,9 +9,13 @@
 ---
 
 **Project:** Praktika
-**Generated:** 2026-07-29 08:06:11
+**Generated:** 2026-07-29 08:06:11 (отредактировано вручную под CLAUDE.md 2026-07-29)
 **Category:** Medical Clinic
 **Design Dials:** Variance 4/10 (Balanced / Modern) | Motion 3/10 (Subtle) | Density 3/10 (Spacious)
+
+Утверждённый макет: `reference/praktika-mockup-v2.html`. Первоначальные
+рекомендации генератора (teal-палитра, Figtree/Noto Sans, GSAP) отвергнуты —
+ниже зафиксировано то, что реально принято.
 
 ---
 
@@ -17,32 +23,35 @@
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0891B2` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#22D3EE` | `--color-secondary` |
-| Accent/CTA | `#16A34A` | `--color-accent` |
-| Background | `#F0FDFA` | `--color-background` |
-| Foreground | `#134E4A` | `--color-foreground` |
-| Muted | `#E8F1F6` | `--color-muted` |
-| Border | `#CCFBF1` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| Ring | `#0891B2` | `--color-ring` |
+Палитра из CLAUDE.md. Реализована в `src/styles/tokens.css` тремя слоями
+(primitive → semantic → component); в коде используются только `var(--...)`.
 
-**Color Notes:** Medical teal + health green [Accent adjusted from #22C55E for WCAG 3:1]
+| Роль | Hex | Primitive | Semantic |
+|------|-----|-----------|----------|
+| Фон страницы (холодный серо-зелёный) | `#ECEEE9` | `--paper` | `--color-bg-page` |
+| Поднятые поверхности, поля ввода | `#F7F8F5` | `--surf` | `--color-surface` |
+| Основной текст | `#131916` | `--ink` | `--color-text` |
+| Вторичный текст | `#606A64` | `--mid` | `--color-text-muted` |
+| Все линии сетки | `#D2D8D0` | `--line` | `--color-border` |
+| Акцент: занято, автоматизировано, действия | `#2C5C4B` | `--green` | `--color-accent` |
+| Приглушённый акцент, подписи | `#8FA99C` | `--green-2` | `--color-accent-muted` |
+| Текст на акценте | `#FFFFFF` | `--white` | `--color-text-on-accent` |
+
+**Color Notes:** Акцентный зелёный — цвет хирургической формы, не
+«дентал-мятный». Пустые окна показываются пустыми: светлая ячейка
+(`--color-surface`), без тревожных цветов и штриховки. Деструктивного
+красного в системе нет — убеждать паникой не нужно.
 
 ### Typography
 
-- **Heading Font:** Figtree
-- **Body Font:** Noto Sans
-- **Mood:** medical, clean, accessible, professional, healthcare, trustworthy
-- **Google Fonts:** [Figtree + Noto Sans](https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;700&display=swap)
+- **Heading Font:** Manrope 500/600 — заголовки
+- **Body Font:** Golos Text 400/500 — текст, базовый кегль 18px, интерлиньяж 1.62
+- **Label Font:** JetBrains Mono 400 — **только цифры, время и метки.**
+  Не декорация: держит время как табло. В прозе не использовать.
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;700&display=swap');
-```
+Шрифты подключаются **локально** из `public/fonts/*.woff2`
+(сабсеты: кириллица + латиница), объявления — `src/styles/fonts.css`.
+**Google Fonts по CDN — запрещено** (см. CLAUDE.md).
 
 ### Spacing Variables
 
@@ -60,138 +69,88 @@
 
 ### Shadow Depths
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+Теней в системе **нет**. Глубина передаётся линиями сетки
+(`--color-border`) и сменой фона (`--color-surface`). Единственное
+исключение — мягкая подсветка фокуса у полей ввода
+(`box-shadow: 0 0 0 3px` с прозрачным акцентом, см. макет).
 
 ---
 
 ## Component Specs
 
+Компоненты верстаются по `reference/praktika-mockup-v2.html` и используют
+только семантические/компонентные токены. Ключевые решения:
+
 ### Buttons
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #16A34A;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0891B2;
-  border: 2px solid #0891B2;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
+- Прямоугольные, `border-radius: 2px`. Основная: фон `--color-accent`,
+  текст `--color-text-on-accent`, hover — фон `--color-text`.
+- Тихая (`btn-quiet`): прозрачный фон, рамка `--color-border`,
+  hover — фон `--color-surface` и рамка `--color-text`.
+- Шрифт Manrope 500, 16px. Без теней, без transform на hover.
 
 ### Cards
 
-```css
-.card {
-  background: #F0FDFA;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
+**Карточек со скруглениями в три колонки нет — это запрет из CLAUDE.md,
+осознанное решение, а не недосмотр.** Контент живёт в ячейках сетки
+расписания: блоки разделяются линиями `--color-border`, фоном
+`--color-surface` и колонкой временных меток (`--layout-time-col`).
 
 ### Inputs
 
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #0891B2;
-  outline: none;
-  box-shadow: 0 0 0 3px #0891B220;
-}
-```
+- Поле в обёртке с рамкой `--color-border` на фоне `--color-surface`,
+  `border-radius: 3px`; цифры — JetBrains Mono.
+- Фокус: рамка `--color-accent` + мягкая подсветка кольца фокуса.
+- Степперы «−/+» — квадратные кнопки внутри обёртки поля.
 
 ### Modals
 
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
+Модальных окон на странице нет. Все взаимодействия — инлайн в сетке
+(переключатель ролей, калькулятор, форма). Не добавлять.
 
 ---
 
 ## Style Guidelines
 
-**Style:** Interactive Product Demo
+**Style:** Interactive Product Demo — сайт сам является демонстрацией
+продукта. Мы продаём скорость, поэтому страница обязана быть быстрой:
+LCP ≤ 1.2 с, JS первого экрана ≤ 100 КБ, Lighthouse Performance ≥ 95.
 
-**Keywords:** Embedded product mockup/video, interactive elements, product walkthrough, step-by-step guides, hover-to-reveal features, embedded demos
+**Сигнатура — сетка расписания:** кресла по горизонтали, время по
+вертикали. Это герой первого экрана и структурный каркас всей страницы;
+колонки секций совпадают с колонками сетки.
 
-**Best For:** SaaS platforms, tool/software products, productivity apps landing pages, developer tools, productivity software
-
-**Key Effects:** Product animation playback, step progression animations, hover reveal effects, smooth zoom on interaction
+**Разделители секций — временные метки** (`09:00` … `18:00`), потому что
+день клиники — последовательность. Нумерация `01 / 02 / 03` запрещена
+как декоративная.
 
 ### Page Pattern
 
 **Pattern Name:** Product Demo + Features
 
-- **Conversion Strategy:** Embedded product demo increases engagement. Use interactive mockup if possible. Auto-play video muted.
-- **CTA Placement:** Video center + CTA right/bottom
-- **Section Order:** 1. Hero, 2. Product video/mockup (center), 3. Feature breakdown per section, 4. Comparison (optional), 5. CTA
+- **Conversion Strategy:** интерактивное демо вместо видео: живая сетка
+  расписания, диалог бота, калькулятор с открытой формулой. Автоплей-видео
+  не используется.
+- **CTA Placement:** шапка + герой; якоря ведут к секциям `09:00`/`18:00`.
+- **Section Order:** шапка → герой (сетка + заголовок) → 09:00 запись →
+  10:00 лента событий → 11:00 автоматизация → 13:00 роли → 15:00
+  было/стало → 18:00 расчёт → подвал (демо-проект + ФОРМА).
 
 ---
 
 ## Motion
 
-**Scroll Reveal** (Subtle) — Trigger: scroll (viewport enter) | Duration: 300-400ms | Easing: `power1.out`
+**Движение — только CSS transition + `@media (prefers-reduced-motion)`.
+GSAP, Framer Motion и любые анимационные библиотеки запрещены (CLAUDE.md).**
 
-```js
-gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' } });
-```
-
-**Framework notes:** Requires the ScrollTrigger plugin registered once via gsap.registerPlugin(ScrollTrigger)
-
-- ✅ Keep the y offset small (8-16px) so it reads as a fade, not a slide
-- ❌ Don't reveal below-the-fold content needed for SEO/crawlers as invisible-by-default without a no-JS fallback
-- ⚡ toggleActions 'play none none reverse' avoids re-triggering on every scroll direction change
+- Смена состояний (hover, выбор роли): `transition` 150–300 мс
+  (`--motion-fast`).
+- Заполнение ячеек расписания: `transition: background` ~450 мс
+  (`--motion-cell`).
+- Скролл-ривилы, параллакс и появление контента по скроллу не используются:
+  контент виден сразу, без JS-зависимой видимости.
+- При `prefers-reduced-motion: reduce` все transition/animation отключаются
+  глобально (см. `global.css`).
 
 ---
 
@@ -200,6 +159,13 @@ gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTri
 - ❌ Outdated interface
 - ❌ Confusing booking
 - ❌ AI purple/pink gradients
+- ❌ shadcn/ui, Radix, React ради четырёх интерактивных элементов
+- ❌ GSAP / Framer Motion / анимационные библиотеки
+- ❌ Захардкоженные цвета — только `var(--...)`
+- ❌ Карточки со скруглениями в три колонки
+- ❌ Нумерация секций `01 / 02 / 03`
+- ❌ Токены и ключи в клиентском коде (Telegram — только с сервера)
+- ❌ Скрытые коэффициенты в калькуляторе — все вводные задаёт пользователь
 
 ### Additional Forbidden Patterns
 
@@ -223,6 +189,9 @@ Before delivering any UI code, verify:
 - [ ] Light mode: text contrast 4.5:1 minimum
 - [ ] Focus states visible for keyboard navigation
 - [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
+- [ ] Responsive: 360px, 768px, 1024px, 1440px
 - [ ] No content hidden behind fixed navbars
 - [ ] No horizontal scroll on mobile
+- [ ] Нет захардкоженных цветов: `node scripts/validate-tokens.cjs --dir src/`
+- [ ] Бюджет: LCP ≤ 1.2 с, CLS ≤ 0.1, JS ≤ 100 КБ, Lighthouse ≥ 95
+- [ ] Смоделированные данные подписаны как демо

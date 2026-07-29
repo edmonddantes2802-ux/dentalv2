@@ -82,4 +82,36 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Кнопки — общие для шапки, героя и формы */
+  .btn {
+    display: inline-block;
+    font-family: var(--btn-font);
+    font-weight: var(--btn-weight);
+    font-size: var(--btn-size);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: 0;
+    padding: var(--btn-pad);
+    border-radius: var(--btn-radius);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+  }
+
+  .btn:hover {
+    background: var(--btn-bg-hover);
+  }
+
+  .btn-quiet {
+    background: transparent;
+    color: var(--btn-quiet-fg);
+    border: 1px solid var(--btn-quiet-border-color);
+  }
+
+  .btn-quiet:hover {
+    background: var(--btn-quiet-bg-hover);
+    color: var(--btn-quiet-fg);
+    border-color: var(--color-text);
+  }
 }

@@ -62,6 +62,26 @@
 
   /* ═══ 3. Component ═══════════════════════════════════════════ */
 
+  /* Кнопки */
+  --btn-font: var(--font-heading);
+  --btn-weight: 500;
+  --btn-size: 16px;
+  --btn-pad: 13px 22px;
+  --btn-radius: 2px;
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-text-on-accent);
+  --btn-bg-hover: var(--color-text);
+  --btn-quiet-fg: var(--color-text);
+  --btn-quiet-border-color: var(--color-border);
+  --btn-quiet-bg-hover: var(--color-surface);
+
+  /* Шапка */
+  --header-h: 70px;
+  --header-bg: var(--color-bg-page);
+  --header-border: 1px solid var(--color-border);
+  --header-nav-size: 16px;
+  --header-nav-color: var(--color-text-muted);
+
   /* TimeRule — временной разделитель секций */
   --rule-border: 1px solid var(--color-border);
   --rule-time-font: var(--font-label);

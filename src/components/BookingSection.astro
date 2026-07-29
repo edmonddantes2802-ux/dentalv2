@@ -1,0 +1,205 @@
+---
+/**
+ * Секция «09:00 — Как пациент записывается сам»:
+ * слева диалог с ботом в Telegram, справа хронометраж записи.
+ * Контент лежит в src/data/booking.ts и правится без разработчика.
+ */
+import TimeRule from './TimeRule.astro';
+import { chatHeader, chatItems, bookingFlow } from '../data/booking';
+---
+
+<TimeRule id="zapis" time="09:00" label="Как пациент записывается сам" />
+<div class="g2">
+	<div class="sp"></div>
+	<div class="pane">
+		<h2>Три сообщения — и приём в расписании</h2>
+		<p class="sub">
+			Бот знает загрузку каждого кресла и длительность процедуры, поэтому предлагает
+			только те окна, куда пациент реально помещается.
+		</p>
+		<div class="tg">
+			<div class="chat">
+				<div class="chat-h">
+					<span class="av" aria-hidden="true">{chatHeader.initial}</span>
+					<span>{chatHeader.name}<br /><span class="chat-status">{chatHeader.status}</span></span>
+				</div>
+				{chatItems.map((item) =>
+					item.type === 'message' ? (
+						<div class:list={['msg', item.from === 'user' ? 'u' : 'b']}>{item.text}</div>
+					) : (
+						<div class="chips">
+							{item.options.map((chip) => (
+								<span class:list={['chip', 'mono-label', { pick: chip.picked }]}>{chip.label}</span>
+							))}
+						</div>
+					)
+				)}
+			</div>
+			<div class="flow">
+				{bookingFlow.map((step) => (
+					<div>
+						<b class="mono-label">{step.mark}</b>
+						<span><em>{step.title}</em>{step.detail}</span>
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.g2 {
+		display: grid;
+		grid-template-columns: var(--layout-time-col) 1fr;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.sp {
+		border-right: 1px solid var(--color-border);
+	}
+
+	.pane {
+		padding: 36px 30px 44px;
+		border-right: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.pane h2 {
+		font-size: 30px;
+		max-width: 20ch;
+	}
+
+	.sub {
+		margin-top: 14px;
+		color: var(--color-text-muted);
+		max-width: 52ch;
+	}
+
+	.tg {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 44px;
+		margin-top: 32px;
+		align-items: start;
+	}
+
+	/* Диалог */
+	.chat {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		padding: 18px;
+	}
+
+	.chat-h {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--color-border);
+		margin-bottom: 16px;
+		font-size: 15px;
+	}
+
+	.chat-status {
+		color: var(--color-text-muted);
+		font-size: var(--text-label-m);
+	}
+
+	.av {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--color-accent);
+		color: var(--color-text-on-accent);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: var(--text-label-m);
+		font-weight: 500;
+		flex-shrink: 0;
+	}
+
+	.msg {
+		max-width: 82%;
+		padding: 10px 14px;
+		border-radius: 12px;
+		font-size: 16px;
+		margin-bottom: 10px;
+		line-height: 1.45;
+	}
+
+	.msg.b {
+		background: var(--color-bg-page);
+		border: 1px solid var(--color-border);
+	}
+
+	.msg.u {
+		background: var(--color-accent);
+		color: var(--color-text-on-accent);
+		margin-left: auto;
+	}
+
+	.chips {
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin: -2px 0 12px;
+	}
+
+	.chip {
+		font-size: var(--text-label-m);
+		border: 1px solid var(--color-accent-muted);
+		color: var(--color-accent);
+		padding: 6px 10px;
+		border-radius: 3px;
+		background: var(--color-bg-page);
+	}
+
+	.chip.pick {
+		background: var(--color-accent);
+		color: var(--color-text-on-accent);
+		border-color: var(--color-accent);
+	}
+
+	/* Хронометраж */
+	.flow div {
+		display: grid;
+		grid-template-columns: 64px 1fr;
+		gap: 18px;
+		padding: 15px 0;
+		border-top: 1px solid var(--color-border);
+		font-size: 16px;
+	}
+
+	.flow b {
+		font-size: var(--text-label-m);
+		font-weight: 400;
+		color: var(--color-accent);
+	}
+
+	.flow span {
+		color: var(--color-text-muted);
+	}
+
+	.flow em {
+		font-style: normal;
+		color: var(--color-text);
+		display: block;
+	}
+
+	@media (max-width: 900px) {
+		.g2 {
+			grid-template-columns: 1fr;
+		}
+
+		.sp {
+			display: none;
+		}
+
+		.tg {
+			grid-template-columns: 1fr;
+			gap: 26px;
+		}
+	}
+</style>
