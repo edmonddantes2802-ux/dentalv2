@@ -1,0 +1,289 @@
+---
+/**
+ * Секция «18:00 — расчёт»: четыре поля со степперами, формула на экране,
+ * сетка из 48 ячеек «неделя окон». Без скрытых коэффициентов — все
+ * четыре числа задаёт пользователь (CLAUDE.md, «Контент»).
+ *
+ * Без JS поля видны и работают как обычные number-инпуты (нативный
+ * инкремент браузера), а расчёт и сетка уже показывают пример на
+ * дефолтных значениях — их считает Astro на сборке, не браузер.
+ */
+import TimeRule from './TimeRule.astro';
+import {
+	calculatorFields,
+	calculatorHint,
+	calculatorGridCaption,
+	calculatorSumCaption,
+	calculatorFormulaLead,
+	calculatorFormulaNote,
+} from '../data/calculator';
+
+const defaults = Object.fromEntries(calculatorFields.map((f) => [f.id, f.value]));
+const requests = defaults.requests;
+const price = defaults.price;
+const lossPct = defaults.lossPct;
+
+const lostDay = (requests * lossPct) / 100;
+const week = Math.round(lostDay * 7);
+const month = Math.round(lostDay * 30 * price);
+const fill = Math.min(48, week);
+const cells = Array.from({ length: 48 }, (_, i) => i < fill);
+
+const formula = `${requests} обращения × ${lossPct}% × ${price.toLocaleString('ru-RU')} ₽ × 30 дней`;
+const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
+---
+
+<TimeRule id="calc" time="18:00" label="Сколько окон вы закроете" />
+<div class="calc" id="calc-panel">
+	<div class="sp"></div>
+	<div class="ci">
+		<p class="hint">
+			Подставьте <em>свои числа</em> — расчёт пересчитается
+		</p>
+		{calculatorFields.map((f) => (
+			<div class="f">
+				<label for={`calc-${f.id}`}>{f.label}</label>
+				<div class="fx">
+					<input
+						class="mono-label"
+						id={`calc-${f.id}`}
+						type="number"
+						value={f.value}
+						min={f.min}
+						max={f.max}
+						step={f.step}
+					/>
+					<button type="button" class="st" data-target={f.id} data-step={-f.step} aria-label="Меньше">−</button>
+					<button type="button" class="st" data-target={f.id} data-step={f.step} aria-label="Больше">+</button>
+				</div>
+			</div>
+		))}
+	</div>
+	<div class="co">
+		<div class="loss" id="calc-grid" role="img" aria-label={calculatorGridCaption}>
+			{cells.map((lost) => (
+				<i class:list={[{ 'is-lost': lost }]} aria-hidden="true"></i>
+			))}
+		</div>
+		<p>{calculatorGridCaption}</p>
+		<div class="sum" id="calc-sum">{sumText}</div>
+		<p>{calculatorSumCaption}</p>
+		<div class="form">
+			<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
+			{calculatorFormulaNote}
+		</div>
+	</div>
+</div>
+
+<script>
+	const root = document.getElementById('calc-panel');
+	if (root) {
+		const ids = ['chairs', 'requests', 'price', 'lossPct'];
+		const inputs = Object.fromEntries(
+			ids.map((id) => [id, root.querySelector<HTMLInputElement>(`#calc-${id}`)])
+		);
+		const grid = root.querySelector('#calc-grid');
+		const cells = grid ? Array.from(grid.children) as HTMLElement[] : [];
+		const sumEl = root.querySelector('#calc-sum');
+		const formulaEl = root.querySelector('#calc-formula');
+
+		const num = (el: HTMLInputElement | null) => Number(el?.value) || 0;
+
+		const recalc = () => {
+			const requests = num(inputs.requests);
+			const price = num(inputs.price);
+			const lossPct = num(inputs.lossPct);
+			const lostDay = (requests * lossPct) / 100;
+			const week = Math.round(lostDay * 7);
+			const month = Math.round(lostDay * 30 * price);
+			const fill = Math.min(48, week);
+
+			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
+			if (sumEl) sumEl.textContent = `+ ${month.toLocaleString('ru-RU')} ₽`;
+			if (formulaEl)
+				formulaEl.textContent = `${requests} обращения × ${lossPct}% × ${price.toLocaleString('ru-RU')} ₽ × 30 дней`;
+		};
+
+		ids.forEach((id) => inputs[id]?.addEventListener('input', recalc));
+
+		root.querySelectorAll<HTMLButtonElement>('.st').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const target = inputs[btn.dataset.target ?? ''];
+				if (!target) return;
+				const step = Number(btn.dataset.step);
+				const min = target.min ? Number(target.min) : -Infinity;
+				const max = target.max ? Number(target.max) : Infinity;
+				target.value = String(Math.min(max, Math.max(min, num(target) + step)));
+				recalc();
+			});
+		});
+	}
+</script>
+
+<style>
+	.calc {
+		display: grid;
+		grid-template-columns: var(--layout-time-col) 1fr 1fr;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.sp {
+		border-right: 1px solid var(--color-border);
+	}
+
+	.ci,
+	.co {
+		padding: var(--calc-pad);
+		border-right: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.co {
+		background: var(--color-surface);
+	}
+
+	.hint {
+		font-size: var(--text-label-l);
+		color: var(--calc-hint-color);
+		margin-bottom: var(--calc-field-gap);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.hint em {
+		font-style: normal;
+		border-bottom: 1px dashed var(--calc-hint-em-border);
+	}
+
+	.f {
+		margin-bottom: var(--calc-field-gap);
+	}
+
+	.f label {
+		display: block;
+		font-size: 15px;
+		color: var(--color-text-muted);
+		margin-bottom: 8px;
+	}
+
+	.fx {
+		display: flex;
+		align-items: stretch;
+		border: 1px solid var(--calc-input-border);
+		background: var(--calc-input-bg);
+		border-radius: 3px;
+		transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+	}
+
+	.fx:focus-within {
+		border-color: var(--calc-input-focus);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--calc-input-focus) 12%, transparent);
+	}
+
+	.f input {
+		width: 100%;
+		font-size: var(--calc-input-size);
+		background: transparent;
+		border: 0;
+		padding: 10px 14px;
+		color: var(--color-text);
+	}
+
+	.f input:focus {
+		outline: 0;
+	}
+
+	.f input::-webkit-outer-spin-button,
+	.f input::-webkit-inner-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
+	}
+
+	.f input[type='number'] {
+		-moz-appearance: textfield;
+	}
+
+	.st {
+		width: var(--calc-step-size);
+		border: 0;
+		border-left: 1px solid var(--color-border);
+		background: transparent;
+		font-size: 19px;
+		color: var(--calc-step-color);
+		cursor: pointer;
+		font-family: var(--font-label);
+		transition: background var(--motion-fast), color var(--motion-fast);
+	}
+
+	.st:hover {
+		background: var(--calc-step-bg-hover);
+		color: var(--color-text-on-accent);
+	}
+
+	.loss {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		gap: var(--calc-loss-gap);
+		margin-bottom: 20px;
+	}
+
+	.loss i {
+		height: 26px;
+		display: block;
+		font-style: normal;
+		background: transparent;
+		border: 1px solid var(--calc-loss-empty-border);
+		transition: background var(--motion-fast), border-color var(--motion-fast);
+	}
+
+	.loss i.is-lost {
+		background: var(--calc-loss-fill);
+		border-color: var(--calc-loss-fill);
+	}
+
+	.co p {
+		font-size: 16px;
+		color: var(--color-text-muted);
+		max-width: 32ch;
+	}
+
+	.sum {
+		font-family: var(--font-heading);
+		font-weight: 600;
+		font-size: var(--calc-sum-size);
+		margin: 18px 0 6px;
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+	}
+
+	.form {
+		margin-top: 22px;
+		padding-top: 18px;
+		border-top: 1px solid var(--color-border);
+		font-size: var(--text-label-l);
+		color: var(--calc-form-color);
+		line-height: 1.6;
+	}
+
+	.form code {
+		font-family: var(--font-label);
+		font-size: var(--text-label-m);
+		color: var(--color-text);
+	}
+
+	.form b {
+		font-weight: 400;
+		color: var(--calc-form-strong);
+	}
+
+	@media (max-width: 900px) {
+		.calc {
+			grid-template-columns: 1fr;
+		}
+
+		.sp {
+			display: none;
+		}
+	}
+</style>

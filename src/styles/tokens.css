@@ -138,6 +138,51 @@
   --day-time-done-color: var(--color-accent);
   --day-text-color: var(--color-text-muted);
 
+  /* RolesSection — вкладки Владелец / Управляющий / Администратор */
+  --roles-border: 1px solid var(--color-border);
+  --role-btn-size: 19px;
+  --role-btn-weight: 500;
+  --role-btn-pad: 20px 22px 24px;
+  --role-btn-bg-hover: var(--color-surface);
+  --role-btn-bg-active: var(--color-accent);
+  --role-btn-color-active: var(--color-text-on-accent);
+  --role-k-size: var(--text-label-s);
+  --role-k-color: var(--color-text-muted);
+  /* Активная вкладка: подпись 01/02/03 — 12px, --color-accent-muted здесь даёт
+     ~3:1 на зелёном фоне (ниже 4.5:1 для текста), поэтому берём цвет текста на акценте. */
+  --role-k-color-active: var(--color-text-on-accent);
+  --role-metric-col: 170px;
+  --role-metric-label-color: var(--color-accent);
+  --role-metric-label-size: 15px;
+
+  /* Owner dashboard — экран пульта управления внутри вкладки «Владелец» */
+  --dash-border: 1px solid var(--color-border);
+  --dash-value-size: 26px;
+  --dash-label-color: var(--color-text-muted);
+  --dash-label-size: 14px;
+  --dash-note-size: var(--text-label-l);
+  --dash-note-color: var(--color-text-muted);
+
+  /* CalculatorSection — расчёт с открытой формулой */
+  --calc-border: 1px solid var(--color-border);
+  --calc-pad: 34px 30px 40px;
+  --calc-field-gap: 22px;
+  --calc-input-size: 22px;
+  --calc-input-border: var(--color-border);
+  --calc-input-bg: var(--color-surface);
+  --calc-input-focus: var(--color-accent);
+  --calc-step-size: 44px;
+  --calc-step-color: var(--color-text-muted);
+  --calc-step-bg-hover: var(--color-accent);
+  --calc-hint-color: var(--color-text-muted);
+  --calc-hint-em-border: var(--color-accent-muted); /* декоративное подчёркивание, не текст — можно */
+  --calc-loss-gap: 3px;
+  --calc-loss-fill: var(--color-accent);
+  --calc-loss-empty-border: var(--color-border);
+  --calc-sum-size: 34px;
+  --calc-form-color: var(--color-text-muted);
+  --calc-form-strong: var(--color-accent);
+
   /* SiteFooter */
   --footer-border: 1px solid var(--color-border);
   --footer-pad: 42px 30px 52px;

@@ -1,0 +1,28 @@
+/**
+ * Данные секции «18:00 — расчёт». Правится руками без разработчика.
+ * Значения по умолчанию используются и для серверного рендера примера
+ * расчёта (без JS), и как стартовые value полей.
+ */
+
+export interface CalculatorField {
+	id: string;
+	label: string;
+	value: number;
+	min: number;
+	max?: number;
+	step: number;
+}
+
+export const calculatorFields: CalculatorField[] = [
+	{ id: 'chairs', label: 'Кресел в клинике', value: 4, min: 1, max: 20, step: 1 },
+	{ id: 'requests', label: 'Обращений в день', value: 34, min: 1, max: 300, step: 1 },
+	{ id: 'price', label: 'Средний чек, ₽', value: 7400, min: 500, step: 100 },
+	{ id: 'lossPct', label: 'Сколько обращений теряется сейчас, %', value: 12, min: 0, max: 60, step: 1 },
+];
+
+export const calculatorHint = 'Подставьте свои числа — расчёт пересчитается';
+export const calculatorGridCaption = 'Неделя окон. Закрашенные — те, что закрывает автоматизация.';
+export const calculatorSumCaption = 'Дополнительная выручка в месяц при ваших вводных.';
+export const calculatorFormulaLead = 'Как считаем.';
+export const calculatorFormulaNote =
+	'Ничего не подставляем от себя: все четыре числа задаёте вы. Последнее — единственное допущение, и его тоже видно.';
