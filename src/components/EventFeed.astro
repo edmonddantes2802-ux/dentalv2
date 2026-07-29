@@ -48,6 +48,15 @@ const {
 		border-top: var(--feed-row-border);
 		font-size: 16px;
 		color: var(--feed-text-color);
+		opacity: 1;
+		transform: translateY(0);
+		transition: opacity var(--motion-fast), transform var(--motion-fast);
+	}
+
+	/* Переключается скриптом ленты: новое событие входит сверху вниз */
+	.event.is-new {
+		opacity: 0;
+		transform: translateY(calc(-1 * var(--feed-enter-shift)));
 	}
 
 	.event-time {

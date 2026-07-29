@@ -1,0 +1,90 @@
+---
+/**
+ * Секция «15:00 — тот же вторник, было и стало».
+ * Две колонки событий одного кресла: до автоматизации и после. Статика,
+ * скрипт не нужен.
+ */
+import TimeRule from './TimeRule.astro';
+import { dayChairLabel, dayBefore, dayAfter } from '../data/day';
+---
+
+<TimeRule id="day" time="15:00" label="Тот же вторник: было и стало" />
+<div class="day">
+	<div class="day-h">{dayChairLabel}</div>
+	<div class="day-h">Было</div>
+	<div class="day-h">Стало</div>
+	<div class="day-sp"></div>
+	<ol class="day-c">
+		{dayBefore.map((event) => (
+			<li class="day-ev">
+				<span class="day-time mono-label">{event.time}</span>
+				<span>{event.text}</span>
+			</li>
+		))}
+	</ol>
+	<ol class="day-c">
+		{dayAfter.map((event) => (
+			<li class="day-ev is-done">
+				<span class="day-time mono-label">{event.time}</span>
+				<span>{event.text}</span>
+			</li>
+		))}
+	</ol>
+</div>
+
+<style>
+	.day {
+		display: grid;
+		grid-template-columns: var(--day-label-col) repeat(2, minmax(0, 1fr));
+		border-left: var(--day-grid-border);
+	}
+
+	.day-h {
+		padding: 20px 24px 6px;
+		border-right: var(--day-grid-border);
+		font-family: var(--font-label);
+		font-size: var(--day-head-size);
+		color: var(--day-head-color);
+	}
+
+	.day-sp {
+		border-right: var(--day-grid-border);
+	}
+
+	.day-c {
+		list-style: none;
+		margin: 0;
+		padding: 0 var(--day-pad-x) 30px;
+		border-right: var(--day-grid-border);
+		border-bottom: var(--day-grid-border);
+	}
+
+	.day-ev {
+		display: grid;
+		grid-template-columns: var(--day-row-col) 1fr;
+		gap: 14px;
+		padding: 13px 0;
+		border-top: var(--day-grid-border);
+		font-size: 16px;
+		color: var(--day-text-color);
+	}
+
+	.day-time {
+		font-size: var(--day-time-size);
+		color: var(--day-time-color);
+	}
+
+	.day-ev.is-done .day-time {
+		color: var(--day-time-done-color);
+	}
+
+	@media (max-width: 900px) {
+		.day {
+			grid-template-columns: 1fr;
+		}
+
+		.day-sp {
+			display: none;
+		}
+	}
+</style>

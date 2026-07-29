@@ -1,0 +1,89 @@
+---
+/**
+ * Подвал: явное указание, что это демо-проект студии ФОРМА (CLAUDE.md,
+ * «Контент» — не прячем, что это демо).
+ */
+---
+
+<footer class="foot">
+	<div class="foot-sp" aria-hidden="true"></div>
+	<div class="fc">
+		<h4>ПРАКТИКА — демо-проект. Соберём такой под вашу нишу.</h4>
+		<p class="forma">
+			<b>ФОРМА</b>
+			AI-автоматизация<br />
+			<a href="https://studiya-forma.ru" rel="noopener noreferrer" target="_blank">studiya-forma.ru</a>
+		</p>
+	</div>
+</footer>
+
+<style>
+	.foot {
+		display: grid;
+		grid-template-columns: var(--layout-time-col) 1fr;
+		border-left: var(--footer-border);
+		border-top: var(--footer-border);
+	}
+
+	.foot-sp {
+		border-right: var(--footer-border);
+	}
+
+	.fc {
+		padding: var(--footer-pad);
+		border-right: var(--footer-border);
+		display: flex;
+		justify-content: space-between;
+		gap: 30px;
+		flex-wrap: wrap;
+		align-items: flex-end;
+	}
+
+	.fc h4 {
+		font-size: var(--footer-title-size);
+		font-weight: var(--footer-title-weight);
+		max-width: 22ch;
+	}
+
+	.forma {
+		font-family: var(--font-label);
+		font-size: var(--footer-forma-size);
+		color: var(--footer-forma-color);
+		text-align: right;
+		margin: 0;
+	}
+
+	.forma b {
+		display: block;
+		color: var(--footer-forma-name-color);
+		font-weight: 400;
+		letter-spacing: 0.12em;
+		font-size: 15px;
+		margin-bottom: 4px;
+	}
+
+	.forma a {
+		text-decoration: none;
+		border-bottom: 1px solid var(--color-border);
+		transition: border-color var(--motion-fast), color var(--motion-fast);
+	}
+
+	.forma a:hover {
+		color: var(--color-text);
+		border-color: var(--color-text);
+	}
+
+	@media (max-width: 900px) {
+		.foot {
+			grid-template-columns: 1fr;
+		}
+
+		.foot-sp {
+			display: none;
+		}
+
+		.forma {
+			text-align: left;
+		}
+	}
+</style>

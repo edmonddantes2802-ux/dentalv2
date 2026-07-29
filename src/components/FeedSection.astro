@@ -1,0 +1,113 @@
+---
+/**
+ * Секция «10:00 — лента событий»: демо-режим, подписано явно (CLAUDE.md).
+ * Без JS рендерятся 7 событий из feedInitial — этого достаточно, секция
+ * рабочая и без скрипта. Скрипт только добавляет движение: пока пане
+ * видна на экране, по одному подставляет события из feedLive сверху,
+ * убирая нижнее — список остаётся той же длины, лишнего сдвига нет.
+ *
+ * Директивы client:* в Astro работают только у framework-компонентов
+ * (React/Vue/…), которых в проекте нет — CLAUDE.md запрещает тащить
+ * фреймворк ради нескольких элементов. Тот же эффект «остров, который
+ * оживает только во вьюпорте» здесь сделан вручную через
+ * IntersectionObserver внутри скрипта самого компонента.
+ */
+import TimeRule from './TimeRule.astro';
+import EventFeed from './EventFeed.astro';
+import { feedInitial, feedLive, feedDemoNote } from '../data/feed';
+---
+
+<TimeRule id="feed" time="10:00" label="Что бот сделал за сегодня" />
+<div class="g2">
+	<div class="sp"></div>
+	<div class="pane">
+		<h2>Каждое действие — с меткой времени</h2>
+		<p class="sub">
+			Это не отчёт задним числом: копия того, что бот и напоминания сделали за пациентов
+			с начала дня.
+		</p>
+		<div class="feed-shell" id="feed-shell" data-live={JSON.stringify(feedLive)}>
+			<EventFeed events={feedInitial} demoNote={feedDemoNote} />
+		</div>
+	</div>
+</div>
+
+<script>
+	const shell = document.getElementById('feed-shell');
+	const list = shell?.querySelector('.feed-list');
+	const queue: { time: string; text: string; done?: boolean }[] = shell
+		? JSON.parse(shell.dataset.live || '[]')
+		: [];
+
+	if (shell && list && queue.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const addNext = () => {
+			const item = queue.shift();
+			const last = list.lastElementChild;
+			if (!item || !last) return;
+
+			const row = last.cloneNode(true) as HTMLElement;
+			row.classList.add('is-new');
+			row.classList.toggle('is-done', !!item.done);
+			row.querySelector('.event-time')!.textContent = item.time;
+			row.querySelector('.event-text')!.textContent = item.text;
+
+			list.prepend(row);
+			last.remove();
+			requestAnimationFrame(() => row.classList.remove('is-new'));
+
+			if (!queue.length) clearInterval(timer);
+		};
+
+		let timer: ReturnType<typeof setInterval>;
+		const io = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			io.disconnect();
+			timer = setInterval(addNext, 4000);
+		}, { threshold: 0.2 });
+		io.observe(shell);
+	}
+</script>
+
+<style>
+	.g2 {
+		display: grid;
+		grid-template-columns: var(--layout-time-col) 1fr;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.sp {
+		border-right: 1px solid var(--color-border);
+	}
+
+	.pane {
+		padding: 36px 30px 44px;
+		border-right: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.pane h2 {
+		font-size: 30px;
+		max-width: 20ch;
+	}
+
+	.sub {
+		margin-top: 14px;
+		color: var(--color-text-muted);
+		max-width: 52ch;
+	}
+
+	.feed-shell {
+		margin-top: 32px;
+		max-width: 62ch;
+	}
+
+	@media (max-width: 900px) {
+		.g2 {
+			grid-template-columns: 1fr;
+		}
+
+		.sp {
+			display: none;
+		}
+	}
+</style>

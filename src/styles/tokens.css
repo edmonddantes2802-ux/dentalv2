@@ -113,6 +113,39 @@
   --feed-text-color: var(--color-text-muted);
   --feed-note-size: var(--text-label-l);
   --feed-note-color: var(--color-text-muted);
+  --feed-enter-shift: 6px;
+
+  /* AutomationsSection — сетка 3×2, «что работает без администратора» */
+  --auto-grid-border: 1px solid var(--color-border);
+  --auto-pad: 26px 28px 32px;
+  --auto-label-font: var(--font-label);
+  --auto-label-size: var(--text-label-s);
+  --auto-label-color: var(--color-accent); /* --color-accent-muted даёт ~2.16:1 на --color-bg-page — ниже требуемых 4.5:1 */
+  --auto-title-size: 18px;
+  --auto-title-weight: 500;
+  --auto-text-size: 15px;
+  --auto-text-color: var(--color-text-muted);
+
+  /* DaySection — «было / стало» */
+  --day-label-col: var(--layout-time-col);
+  --day-grid-border: 1px solid var(--color-border);
+  --day-head-size: var(--text-label-l);
+  --day-head-color: var(--color-text-muted);
+  --day-pad-x: 24px;
+  --day-row-col: 54px;
+  --day-time-size: var(--text-label-m);
+  --day-time-color: var(--color-text);
+  --day-time-done-color: var(--color-accent);
+  --day-text-color: var(--color-text-muted);
+
+  /* SiteFooter */
+  --footer-border: 1px solid var(--color-border);
+  --footer-pad: 42px 30px 52px;
+  --footer-title-size: 25px;
+  --footer-title-weight: 500;
+  --footer-forma-size: var(--text-label-l);
+  --footer-forma-color: var(--color-text-muted);
+  --footer-forma-name-color: var(--color-text);
 }
 
 /* Мобильная сетка: узкая колонка времени и отступы (как в макете v2) */

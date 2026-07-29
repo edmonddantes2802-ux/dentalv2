@@ -1,0 +1,61 @@
+---
+/**
+ * Секция «11:00 — что работает без администратора».
+ * Шесть ячеек сетки 3×2 на колонках страницы, без скруглений: контент
+ * разделён линиями, карточек нет (запрет из CLAUDE.md).
+ */
+import TimeRule from './TimeRule.astro';
+import { automations } from '../data/automations';
+---
+
+<TimeRule id="auto" time="11:00" label="Что работает без администратора" />
+<div class="auto">
+	{automations.map((item) => (
+		<div class="auto-cell">
+			<b class="auto-label">{item.label}</b>
+			<h3>{item.title}</h3>
+			<p>{item.description}</p>
+		</div>
+	))}
+</div>
+
+<style>
+	.auto {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border-top: var(--auto-grid-border);
+	}
+
+	.auto-cell {
+		padding: var(--auto-pad);
+		border-right: var(--auto-grid-border);
+		border-bottom: var(--auto-grid-border);
+	}
+
+	.auto-label {
+		font-family: var(--auto-label-font);
+		font-size: var(--auto-label-size);
+		color: var(--auto-label-color);
+		font-weight: 400;
+		display: block;
+		margin-bottom: 12px;
+	}
+
+	.auto-cell h3 {
+		font-size: var(--auto-title-size);
+		font-weight: var(--auto-title-weight);
+		margin-bottom: 8px;
+	}
+
+	.auto-cell p {
+		font-size: var(--auto-text-size);
+		color: var(--auto-text-color);
+		line-height: 1.5;
+	}
+
+	@media (max-width: 900px) {
+		.auto {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
