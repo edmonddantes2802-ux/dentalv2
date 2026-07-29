@@ -63,72 +63,100 @@ const fallbackEvents = buildFallbackEvents();
 		done?: boolean;
 	}
 
+	interface BookedDetail {
+		chair: number;
+		time: string;
+		serviceLabel: string;
+	}
+
 	const shell = document.getElementById('feed-shell');
 	const list = shell?.querySelector('.feed-list');
 	const clockEl = shell?.querySelector<HTMLElement>('.feed-clock');
 	const texts: FeedEventText[] = shell ? JSON.parse(shell.dataset.texts || '[]') : [];
 
-	if (shell && list && texts.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+	if (shell && list && texts.length) {
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const pad = (n: number) => String(n).padStart(2, '0');
 		const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 		const hms = (d: Date) => `${hm(d)}:${pad(d.getSeconds())}`;
 		const stepMs = () => (1 + Math.floor(Math.random() * 3)) * 60000;
 
-		// Сразу подменяем места-заполнители на реальное текущее время —
-		// без ожидания скролла, чтобы к моменту, когда секция попадёт
-		// в кадр, лента уже выглядела живой.
 		let cursor = new Date();
-		let t = new Date(cursor);
-		const rows = Array.from(list.children) as HTMLElement[];
-		rows.forEach((row, i) => {
-			const item = texts[i % texts.length];
-			row.querySelector('.event-time')!.textContent = hm(t);
-			row.querySelector('.event-text')!.textContent = item.text;
-			row.classList.toggle('is-done', !!item.done);
-			t = new Date(t.getTime() - stepMs());
-		});
-		let idx = rows.length % texts.length;
+		let idx = 0;
 
-		const addNext = () => {
-			cursor = new Date(cursor.getTime() + stepMs());
-			const item = texts[idx % texts.length];
-			idx++;
-
+		const prepend = (time: string, text: string, done: boolean, animate: boolean) => {
 			const last = list.lastElementChild as HTMLElement | null;
 			if (!last) return;
-
 			const row = last.cloneNode(true) as HTMLElement;
-			row.classList.add('is-new', 'is-highlight');
-			row.classList.toggle('is-done', !!item.done);
-			row.querySelector('.event-time')!.textContent = hm(cursor);
-			row.querySelector('.event-text')!.textContent = item.text;
-
+			if (animate) row.classList.add('is-new', 'is-highlight');
+			row.classList.toggle('is-done', done);
+			row.querySelector('.event-time')!.textContent = time;
+			row.querySelector('.event-text')!.textContent = text;
 			list.prepend(row);
 			last.remove();
-			requestAnimationFrame(() => row.classList.remove('is-new'));
-			setTimeout(() => row.classList.remove('is-highlight'), 2000);
+			if (animate) {
+				requestAnimationFrame(() => row.classList.remove('is-new'));
+				setTimeout(() => row.classList.remove('is-highlight'), 2000);
+			}
 		};
 
-		const io = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
-				io.disconnect();
+		// Пересобирает 7 строк от текущего момента — на старте и по «сбросить
+		// демо» (без ожидания скролла, чтобы лента сразу выглядела живой).
+		const rebuild = () => {
+			cursor = new Date();
+			let t = new Date(cursor);
+			idx = 0;
+			Array.from(list.children).forEach((row) => {
+				const item = texts[idx % texts.length];
+				idx++;
+				(row as HTMLElement).querySelector('.event-time')!.textContent = hm(t);
+				(row as HTMLElement).querySelector('.event-text')!.textContent = item.text;
+				row.classList.toggle('is-done', !!item.done);
+				t = new Date(t.getTime() - stepMs());
+			});
+			idx = idx % texts.length;
+		};
 
-				if (clockEl) {
-					const tick = () => (clockEl.textContent = hms(new Date()));
-					tick();
-					setInterval(tick, 1000);
-				}
+		rebuild();
 
-				const loop = () => {
-					addNext();
-					setTimeout(loop, 4000 + Math.random() * 1000);
-				};
-				loop();
-			},
-			{ threshold: 0.2 }
-		);
-		io.observe(shell);
+		window.addEventListener('practika:booked', ((e: CustomEvent<BookedDetail>) => {
+			const d = e.detail;
+			const now = new Date();
+			cursor = now;
+			prepend(hm(now), `Новая запись: ${d.serviceLabel.toLowerCase()}, кресло ${d.chair}, ${d.time}`, true, !reduced);
+		}) as EventListener);
+
+		window.addEventListener('practika:reset', rebuild);
+
+		if (!reduced) {
+			const addNext = () => {
+				cursor = new Date(cursor.getTime() + stepMs());
+				const item = texts[idx % texts.length];
+				idx++;
+				prepend(hm(cursor), item.text, !!item.done, true);
+			};
+
+			const io = new IntersectionObserver(
+				([entry]) => {
+					if (!entry.isIntersecting) return;
+					io.disconnect();
+
+					if (clockEl) {
+						const tick = () => (clockEl.textContent = hms(new Date()));
+						tick();
+						setInterval(tick, 1000);
+					}
+
+					const loop = () => {
+						addNext();
+						setTimeout(loop, 4000 + Math.random() * 1000);
+					};
+					loop();
+				},
+				{ threshold: 0.2 }
+			);
+			io.observe(shell);
+		}
 	}
 </script>
 

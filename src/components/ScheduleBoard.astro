@@ -44,7 +44,13 @@ const summary = `Расписание: ${chairs} кресла, ${times[0]}–${t
 				<>
 					<div class="board-t mono-label" aria-hidden="true">{time}</div>
 					{Array.from({ length: chairs }, (_, col) => (
-						<div class:list={['cell', isFree(row, col) ? 'is-free' : 'is-busy']} aria-hidden="true" />
+						<div
+							class:list={['cell', isFree(row, col) ? 'is-free' : 'is-busy']}
+							data-row={row}
+							data-col={col}
+							data-free={isFree(row, col) ? '1' : '0'}
+							aria-hidden="true"
+						/>
 					))}
 				</>
 			))}
@@ -57,6 +63,32 @@ const summary = `Расписание: ${chairs} кресла, ${times[0]}–${t
 		</figcaption>
 	)}
 </figure>
+
+<script>
+	/**
+	 * Реагирует на запись из виджета «Или запишитесь прямо здесь»
+	 * (BookingWidget.astro): красит забронированные ячейки и возвращает
+	 * их по «сбросить демо». Логика подбора окна живёт в
+	 * src/lib/booking-store.ts — здесь только применение готового
+	 * результата к DOM, без повторного счёта.
+	 */
+	window.addEventListener('practika:booked', ((e: CustomEvent<{ slots: [number, number][] }>) => {
+		e.detail.slots.forEach(([row, col]) => {
+			document.querySelectorAll(`.cell[data-row="${row}"][data-col="${col}"]`).forEach((cell) => {
+				cell.classList.remove('is-free');
+				cell.classList.add('is-busy');
+			});
+		});
+	}) as EventListener);
+
+	window.addEventListener('practika:reset', () => {
+		document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => {
+			const free = cell.dataset.free === '1';
+			cell.classList.toggle('is-free', free);
+			cell.classList.toggle('is-busy', !free);
+		});
+	});
+</script>
 
 <style>
 	.board-wrap {

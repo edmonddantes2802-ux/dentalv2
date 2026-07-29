@@ -5,6 +5,7 @@
  * Контент лежит в src/data/booking.ts и правится без разработчика.
  */
 import { chatHeader, chatItems, bookingFlow } from '../data/booking';
+import BookingWidget from './BookingWidget.astro';
 ---
 
 <section class="section" id="zapis">
@@ -41,6 +42,8 @@ import { chatHeader, chatItems, bookingFlow } from '../data/booking';
 			))}
 		</div>
 	</div>
+
+	<BookingWidget />
 </section>
 
 <style>

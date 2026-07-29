@@ -1,0 +1,229 @@
+---
+/**
+ * Виджет живой записи: выбор услуги + свободные окна из тех же данных,
+ * что и ScheduleBoard первого экрана (src/data/schedule.ts). Клик по окну
+ * одновременно красит ячейку в ScheduleBoard, добавляет строку в ленту
+ * 10:00 и показывает подтверждение здесь — общее состояние и вся логика
+ * «подходит ли услуга по длительности» лежат в src/lib/booking-store.ts,
+ * этот компонент и остальные её не дублируют, только слушают событие
+ * `practika:booked` / `practika:reset`.
+ *
+ * Без JS: услуга «Чистка» и её текущие свободные окна — статичный пример,
+ * посчитанный на сборке той же функцией fitsAt(), что использует и клиент.
+ * Кнопки без слушателей не кликаются, но список содержателен.
+ */
+import { heroSchedule } from '../data/schedule';
+import { services, widgetHeading, widgetEmptyNote, widgetResetLabel } from '../data/widget';
+import { fitsAt } from '../lib/booking-store';
+
+function availableSlotsAtBuild(durationMin: number) {
+	const out: { row: number; col: number }[] = [];
+	for (let row = 0; row < heroSchedule.times.length; row++) {
+		for (let col = 0; col < heroSchedule.chairs; col++) {
+			if (fitsAt(row, col, durationMin)) out.push({ row, col });
+		}
+	}
+	return out;
+}
+
+const defaultService = services[0];
+const defaultSlots = availableSlotsAtBuild(defaultService.duration);
+const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
+---
+
+<div class="widget" id="booking-widget" data-day={dayLabel}>
+	<h3>{widgetHeading}</h3>
+
+	<div class="w-services" role="group" aria-label="Услуга">
+		{services.map((s, i) => (
+			<button
+				type="button"
+				class="w-chip mono-label"
+				aria-pressed={i === 0 ? 'true' : 'false'}
+				data-service={s.id}
+				data-label={s.label}
+				data-duration={s.duration}
+			>
+				{s.label} · {s.duration} мин
+			</button>
+		))}
+	</div>
+
+	<div class="w-slots" id="w-slots">
+		{defaultSlots.length ? (
+			defaultSlots.map((slot) => (
+				<button type="button" class="w-slot mono-label" data-row={slot.row} data-col={slot.col}>
+					{heroSchedule.times[slot.row]} · кресло {slot.col + 1}
+				</button>
+			))
+		) : (
+			<p class="w-empty">{widgetEmptyNote}</p>
+		)}
+	</div>
+
+	<p class="w-confirm" id="w-confirm" aria-live="polite" hidden></p>
+
+	<a href="#booking-widget" class="w-reset" id="w-reset">{widgetResetLabel}</a>
+</div>
+
+<script>
+	import { heroSchedule } from '../data/schedule';
+	import { availableSlots, book, reset } from '../lib/booking-store';
+
+	const root = document.getElementById('booking-widget');
+	if (root) {
+		const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.w-chip'));
+		const slotsBox = root.querySelector<HTMLElement>('#w-slots')!;
+		const confirmEl = root.querySelector<HTMLElement>('#w-confirm')!;
+		const resetLink = root.querySelector<HTMLAnchorElement>('#w-reset')!;
+		const day = root.dataset.day ?? '';
+		let current = chips[0];
+
+		const renderSlots = (duration: number) => {
+			const list = availableSlots(duration);
+			slotsBox.innerHTML = list.length
+				? list
+						.map(
+							({ row, col }) =>
+								`<button type="button" class="w-slot mono-label" data-row="${row}" data-col="${col}">${heroSchedule.times[row]} · кресло ${col + 1}</button>`
+						)
+						.join('')
+				: '<p class="w-empty">Свободных окон под эту длительность сейчас нет.</p>';
+		};
+
+		const selectService = (chip: HTMLButtonElement) => {
+			chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+			current = chip;
+			renderSlots(Number(chip.dataset.duration));
+		};
+
+		chips.forEach((chip) => chip.addEventListener('click', () => selectService(chip)));
+
+		slotsBox.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.w-slot');
+			if (!btn) return;
+			const row = Number(btn.dataset.row);
+			const col = Number(btn.dataset.col);
+			const duration = Number(current.dataset.duration);
+			const label = current.dataset.label ?? '';
+			const detail = book(row, col, duration, label);
+			if (!detail) {
+				renderSlots(duration);
+				return;
+			}
+			confirmEl.textContent = `Записал: ${label}, ${day}, ${detail.time}, кресло ${detail.chair}.`;
+			confirmEl.hidden = false;
+			root.classList.add('is-booked');
+		});
+
+		resetLink.addEventListener('click', (e) => {
+			e.preventDefault();
+			reset();
+		});
+
+		window.addEventListener('practika:reset', () => {
+			root.classList.remove('is-booked');
+			confirmEl.hidden = true;
+			confirmEl.textContent = '';
+			selectService(chips[0]);
+		});
+	}
+</script>
+
+<style>
+	.widget {
+		margin-top: 40px;
+		padding-top: 32px;
+		border-top: 1px solid var(--color-border);
+		scroll-margin-top: var(--header-h);
+	}
+
+	.widget h3 {
+		font-size: 20px;
+		font-weight: 500;
+		margin-bottom: 18px;
+	}
+
+	.w-services {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 20px;
+	}
+
+	.w-chip {
+		font-size: var(--text-label-l);
+		border: 1px solid var(--color-border);
+		color: var(--color-text);
+		background: var(--color-surface);
+		padding: 8px 14px;
+		border-radius: 3px;
+		cursor: pointer;
+		transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+	}
+
+	.w-chip:hover {
+		border-color: var(--color-text);
+	}
+
+	.w-chip[aria-pressed='true'] {
+		background: var(--color-accent);
+		color: var(--color-text-on-accent);
+		border-color: var(--color-accent);
+	}
+
+	.w-slots {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		min-height: 40px;
+	}
+
+	.w-slot {
+		font-size: var(--text-label-l);
+		border: 1px solid var(--color-accent-muted);
+		color: var(--color-accent);
+		background: var(--color-bg-page);
+		padding: 8px 14px;
+		border-radius: 3px;
+		cursor: pointer;
+		transition: background var(--motion-fast), color var(--motion-fast);
+	}
+
+	.w-slot:hover {
+		background: var(--color-accent);
+		color: var(--color-text-on-accent);
+		border-color: var(--color-accent);
+	}
+
+	.w-empty {
+		font-size: var(--text-label-l);
+		color: var(--color-text-muted);
+	}
+
+	.widget.is-booked .w-services,
+	.widget.is-booked .w-slots {
+		display: none;
+	}
+
+	.w-confirm {
+		font-size: 17px;
+		color: var(--color-text);
+		margin-top: 4px;
+	}
+
+	.w-reset {
+		display: inline-block;
+		margin-top: 18px;
+		font-size: var(--text-label-l);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		border-bottom: 1px dashed var(--color-border);
+		transition: color var(--motion-fast), border-color var(--motion-fast);
+	}
+
+	.w-reset:hover {
+		color: var(--color-text);
+		border-color: var(--color-text);
+	}
+</style>
