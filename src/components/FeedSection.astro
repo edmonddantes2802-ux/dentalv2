@@ -1,10 +1,16 @@
 ---
 /**
  * Секция «10:00 — лента событий»: демо-режим, подписано явно (CLAUDE.md).
- * Без JS рендерятся 7 событий из feedInitial — этого достаточно, секция
- * рабочая и без скрипта. Скрипт только добавляет движение: пока пане
- * видна на экране, по одному подставляет события из feedLive сверху,
- * убирая нижнее — список остаётся той же длины, лишнего сдвига нет.
+ *
+ * Без JS рендерятся 7 событий с местами-заполнителями времени, посчитанными
+ * на сборке от условного якоря — этого достаточно, секция рабочая и без
+ * скрипта. Как только скрипт стартует, он сразу (не дожидаясь скролла)
+ * пересчитывает эти же 7 строк от настоящего текущего момента — так лента
+ * не «залипает» на времени сборки. Дальше, пока пане видна на экране,
+ * каждые 4–5 секунд сверху добавляется новое событие на 1–3 минуты позже
+ * предыдущего, а нижнее уходит — список остаётся той же длины, лишнего
+ * сдвига нет. Часы в шапке ленты тикают тем же способом, только раз в
+ * секунду.
  *
  * Директивы client:* в Astro работают только у framework-компонентов
  * (React/Vue/…), которых в проекте нет — CLAUDE.md запрещает тащить
@@ -14,56 +20,118 @@
  */
 import TimeRule from './TimeRule.astro';
 import EventFeed from './EventFeed.astro';
-import { feedInitial, feedLive, feedDemoNote } from '../data/feed';
+import { feedEventTexts, feedDemoNote } from '../data/feed';
+
+/** Детерминированные шаги между строками (мин) — только для статики без JS. */
+const FALLBACK_STEP_MIN = [2, 3, 2, 3, 2, 3];
+const FALLBACK_ANCHOR = { h: 12, m: 0 };
+
+function buildFallbackEvents() {
+	let h = FALLBACK_ANCHOR.h;
+	let m = FALLBACK_ANCHOR.m;
+	const rows = [];
+	for (let i = 0; i < 7; i++) {
+		const time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+		rows.push({ time, ...feedEventTexts[i % feedEventTexts.length] });
+		const step = FALLBACK_STEP_MIN[i % FALLBACK_STEP_MIN.length];
+		m -= step;
+		if (m < 0) {
+			m += 60;
+			h = (h - 1 + 24) % 24;
+		}
+	}
+	return rows;
+}
+
+const fallbackEvents = buildFallbackEvents();
 ---
 
-<TimeRule id="feed" time="10:00" label="Что бот сделал за сегодня" />
+<TimeRule id="feed" time="10:00" label="И так весь день" />
 <div class="g2">
 	<div class="sp"></div>
 	<div class="pane">
-		<h2>Каждое действие — с&nbsp;меткой времени</h2>
+		<h2>Ни одно из этих действий не сделал человек</h2>
 		<p class="sub">
-			Это не отчёт задним числом: копия того, что бот и напоминания сделали за пациентов
-			с начала дня.
+			Каждая строка — событие в расписании клиники. Администратор в это время встречает
+			пациентов в холле.
 		</p>
-		<div class="feed-shell" id="feed-shell" data-live={JSON.stringify(feedLive)}>
-			<EventFeed events={feedInitial} demoNote={feedDemoNote} />
+		<div class="feed-shell" id="feed-shell" data-texts={JSON.stringify(feedEventTexts)}>
+			<EventFeed events={fallbackEvents} demoNote={feedDemoNote} />
 		</div>
 	</div>
 </div>
 
 <script>
+	interface FeedEventText {
+		text: string;
+		done?: boolean;
+	}
+
 	const shell = document.getElementById('feed-shell');
 	const list = shell?.querySelector('.feed-list');
-	const queue: { time: string; text: string; done?: boolean }[] = shell
-		? JSON.parse(shell.dataset.live || '[]')
-		: [];
+	const clockEl = shell?.querySelector<HTMLElement>('.feed-clock');
+	const texts: FeedEventText[] = shell ? JSON.parse(shell.dataset.texts || '[]') : [];
 
-	if (shell && list && queue.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+	if (shell && list && texts.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const pad = (n: number) => String(n).padStart(2, '0');
+		const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+		const hms = (d: Date) => `${hm(d)}:${pad(d.getSeconds())}`;
+		const stepMs = () => (1 + Math.floor(Math.random() * 3)) * 60000;
+
+		// Сразу подменяем места-заполнители на реальное текущее время —
+		// без ожидания скролла, чтобы к моменту, когда секция попадёт
+		// в кадр, лента уже выглядела живой.
+		let cursor = new Date();
+		let t = new Date(cursor);
+		const rows = Array.from(list.children) as HTMLElement[];
+		rows.forEach((row, i) => {
+			const item = texts[i % texts.length];
+			row.querySelector('.event-time')!.textContent = hm(t);
+			row.querySelector('.event-text')!.textContent = item.text;
+			row.classList.toggle('is-done', !!item.done);
+			t = new Date(t.getTime() - stepMs());
+		});
+		let idx = rows.length % texts.length;
+
 		const addNext = () => {
-			const item = queue.shift();
-			const last = list.lastElementChild;
-			if (!item || !last) return;
+			cursor = new Date(cursor.getTime() + stepMs());
+			const item = texts[idx % texts.length];
+			idx++;
+
+			const last = list.lastElementChild as HTMLElement | null;
+			if (!last) return;
 
 			const row = last.cloneNode(true) as HTMLElement;
-			row.classList.add('is-new');
+			row.classList.add('is-new', 'is-highlight');
 			row.classList.toggle('is-done', !!item.done);
-			row.querySelector('.event-time')!.textContent = item.time;
+			row.querySelector('.event-time')!.textContent = hm(cursor);
 			row.querySelector('.event-text')!.textContent = item.text;
 
 			list.prepend(row);
 			last.remove();
 			requestAnimationFrame(() => row.classList.remove('is-new'));
-
-			if (!queue.length) clearInterval(timer);
+			setTimeout(() => row.classList.remove('is-highlight'), 2000);
 		};
 
-		let timer: ReturnType<typeof setInterval>;
-		const io = new IntersectionObserver(([entry]) => {
-			if (!entry.isIntersecting) return;
-			io.disconnect();
-			timer = setInterval(addNext, 4000);
-		}, { threshold: 0.2 });
+		const io = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				io.disconnect();
+
+				if (clockEl) {
+					const tick = () => (clockEl.textContent = hms(new Date()));
+					tick();
+					setInterval(tick, 1000);
+				}
+
+				const loop = () => {
+					addNext();
+					setTimeout(loop, 4000 + Math.random() * 1000);
+				};
+				loop();
+			},
+			{ threshold: 0.2 }
+		);
 		io.observe(shell);
 	}
 </script>

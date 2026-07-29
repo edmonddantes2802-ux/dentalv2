@@ -1,7 +1,10 @@
 ---
 /**
- * Лента событий дня. Данные всегда смоделированы, и это подписано явно:
+ * Живая лента событий. Данные всегда смоделированы, и это подписано явно:
  * демо не притворяется работающей клиникой (см. CLAUDE.md, «Контент»).
+ *
+ * initialClock — стартовый текст шапки-часов (без JS не тикает, поэтому
+ * это просто согласованный с первой строкой снимок времени).
  */
 interface EventItem {
 	time: string;
@@ -13,15 +16,21 @@ interface EventItem {
 interface Props {
 	events: EventItem[];
 	demoNote?: string;
+	initialClock?: string;
 }
 
 const {
 	events = [],
 	demoNote = 'Данные смоделированы. Это демо-режим, не живая клиника.',
+	initialClock,
 } = Astro.props;
 ---
 
 <div class="feed">
+	<div class="feed-head" aria-hidden="true">
+		<span class="feed-live-dot"></span>
+		<time class="feed-clock mono-label">{initialClock ?? events[0]?.time}</time>
+	</div>
 	<ol class="feed-list">
 		{events.map((event) => (
 			<li class:list={['event', { 'is-done': event.done }]}>
@@ -34,6 +43,39 @@ const {
 </div>
 
 <style>
+	.feed-head {
+		display: flex;
+		align-items: center;
+		gap: var(--feed-head-gap);
+		margin-bottom: var(--feed-head-margin);
+	}
+
+	.feed-live-dot {
+		width: var(--feed-dot-size);
+		height: var(--feed-dot-size);
+		border-radius: 50%;
+		background: var(--feed-dot-color);
+		flex-shrink: 0;
+		animation: feed-pulse 1.8s ease-in-out infinite;
+	}
+
+	@keyframes feed-pulse {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.45;
+			transform: scale(1.35);
+		}
+	}
+
+	.feed-clock {
+		font-size: var(--feed-clock-size);
+		color: var(--feed-clock-color);
+	}
+
 	.feed-list {
 		list-style: none;
 		margin: 0;
@@ -50,13 +92,24 @@ const {
 		color: var(--feed-text-color);
 		opacity: 1;
 		transform: translateY(0);
-		transition: opacity var(--motion-fast), transform var(--motion-fast);
+		box-shadow: inset 0 0 0 0 transparent;
+		transition:
+			opacity var(--feed-enter-duration) ease,
+			transform var(--feed-enter-duration) ease,
+			box-shadow var(--feed-highlight-duration) ease;
 	}
 
 	/* Переключается скриптом ленты: новое событие входит сверху вниз */
 	.event.is-new {
 		opacity: 0;
 		transform: translateY(calc(-1 * var(--feed-enter-shift)));
+	}
+
+	/* Держится пару секунд после появления, затем гаснет само.
+	   Полоса внутри рамки (inset), а не заливка фона — не задевает
+	   контраст приглушённого текста строки и не сдвигает раскладку. */
+	.event.is-highlight {
+		box-shadow: inset var(--feed-highlight-width) 0 0 0 var(--feed-highlight-color);
 	}
 
 	.event-time {
