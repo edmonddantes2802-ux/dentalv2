@@ -1,0 +1,104 @@
+/* Токены ПРАКТИКИ. Три слоя: primitive → semantic → component.
+   Источник значений — CLAUDE.md (раздел «Токены»).
+   В разметке и компонентах используются только semantic- и component-слои;
+   primitive-переменные напрямую не трогать. */
+
+:root {
+  /* ═══ 1. Primitive ═══════════════════════════════════════════ */
+
+  --paper: #ECEEE9;   /* фон страницы, холодный серо-зелёный */
+  --surf: #F7F8F5;    /* поднятые поверхности, поля ввода */
+  --ink: #131916;     /* основной текст */
+  --mid: #606A64;     /* вторичный текст */
+  --line: #D2D8D0;    /* все линии сетки */
+  --green: #2C5C4B;   /* акцент: занято, автоматизировано, действия */
+  --green-2: #8FA99C; /* приглушённый акцент, подписи */
+  --white: #FFFFFF;
+
+  --font-manrope: 'Manrope', system-ui, sans-serif;
+  --font-golos: 'Golos Text', system-ui, sans-serif;
+  --font-jbmono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* ═══ 2. Semantic ════════════════════════════════════════════ */
+
+  /* цвет */
+  --color-bg-page: var(--paper);
+  --color-surface: var(--surf);
+  --color-text: var(--ink);
+  --color-text-muted: var(--mid);
+  --color-border: var(--line);
+  --color-accent: var(--green);
+  --color-accent-muted: var(--green-2);
+  --color-text-on-accent: var(--white);
+
+  /* типографика */
+  --font-heading: var(--font-manrope);   /* 500/600 */
+  --font-body: var(--font-golos);        /* 400/500 */
+  --font-label: var(--font-jbmono);      /* 400 — только цифры, время, метки */
+
+  --text-base: 18px;
+  --leading-base: 1.62;
+  --leading-heading: 1.12;
+  --tracking-heading: -0.022em;
+
+  --text-label-xs: 11px;
+  --text-label-s: 12px;
+  --text-label-m: 13px;
+  --text-label-l: 14px;
+
+  /* сетка страницы */
+  --layout-max: 1180px;
+  --layout-gutter: 32px;
+  --layout-time-col: 92px;  /* колонка временных меток, сквозная для секций */
+
+  /* фокус */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--color-accent);
+  --focus-ring-offset: 3px;
+
+  /* движение: только CSS transition (см. CLAUDE.md) */
+  --motion-fast: 0.2s ease;
+  --motion-cell: 0.45s ease;
+
+  /* ═══ 3. Component ═══════════════════════════════════════════ */
+
+  /* TimeRule — временной разделитель секций */
+  --rule-border: 1px solid var(--color-border);
+  --rule-time-font: var(--font-label);
+  --rule-time-size: var(--text-label-l);
+  --rule-time-color: var(--color-text-muted);
+  --rule-label-color: var(--color-text-muted);
+  --rule-pad-y: 16px;
+  --rule-label-pad-l: 28px;
+
+  /* ScheduleBoard — сетка расписания, кресла × время */
+  --board-slot-h: 24px;
+  --board-time-col: 66px;
+  --board-grid-line: 1px solid var(--color-border);
+  --board-head-font: var(--font-label);
+  --board-head-size: var(--text-label-s);
+  --board-head-color: var(--color-text-muted);
+  --board-cell-busy: var(--color-accent);
+  --board-cell-free: var(--color-surface);
+  --board-cap-size: var(--text-label-s);
+  --board-cap-color: var(--color-text-muted);
+
+  /* EventFeed — лента событий */
+  --feed-time-col: 54px;
+  --feed-row-border: 1px solid var(--color-border);
+  --feed-time-font: var(--font-label);
+  --feed-time-size: var(--text-label-m);
+  --feed-time-color: var(--color-text);
+  --feed-time-done-color: var(--color-accent);
+  --feed-text-color: var(--color-text-muted);
+  --feed-note-size: var(--text-label-l);
+  --feed-note-color: var(--color-text-muted);
+}
+
+/* Мобильная сетка: узкая колонка времени и отступы (как в макете v2) */
+@media (max-width: 900px) {
+  :root {
+    --layout-gutter: 20px;
+    --layout-time-col: 58px;
+  }
+}

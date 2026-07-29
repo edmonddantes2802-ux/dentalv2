@@ -1,0 +1,85 @@
+@import './fonts.css';
+@import './tokens.css';
+@import 'tailwindcss';
+
+/* Мост токенов в Tailwind: утилиты вида bg-paper, text-ink, font-heading
+   компилируются в var(--...) — захардкоженных цветов не появляется. */
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-surf: var(--surf);
+  --color-ink: var(--ink);
+  --color-mid: var(--mid);
+  --color-line: var(--line);
+  --color-green: var(--green);
+  --color-green-2: var(--green-2);
+  --color-white: var(--white);
+
+  --font-*: initial;
+  --font-heading: var(--font-manrope);
+  --font-body: var(--font-golos);
+  --font-mono: var(--font-jbmono);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-bg-page);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Контейнер страницы — общий для шапки, секций и подвала */
+  .wrap {
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter);
+  }
+
+  /* Моноширинные цифры и метки: держат время как табло */
+  .mono-label {
+    font-family: var(--font-label);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+}

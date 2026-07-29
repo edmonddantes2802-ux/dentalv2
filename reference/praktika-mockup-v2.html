@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПРАКТИКА — макет v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECEEE9;
+  --surf:#F7F8F5;
+  --ink:#131916;
+  --mid:#606A64;
+  --line:#D2D8D0;
+  --green:#2C5C4B;
+  --green-2:#8FA99C;
+  --slot:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Golos Text',system-ui,sans-serif;font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;font-weight:600;letter-spacing:-.022em;line-height:1.12}
+
+.hd{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:10}
+.hd-in{display:flex;align-items:center;gap:32px;height:70px}
+.logo{font-family:'Manrope',sans-serif;font-weight:600;font-size:20px;letter-spacing:.04em}
+.hd nav{margin-left:auto;display:flex;gap:26px;font-size:16px}
+.hd nav a{text-decoration:none;color:var(--mid)}
+.hd nav a:hover{color:var(--ink)}
+.btn{font-family:'Manrope',sans-serif;font-weight:500;font-size:16px;background:var(--green);color:#fff;border:0;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-block;border-radius:2px}
+.btn:hover{background:var(--ink)}
+.btn-q{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-q:hover{background:var(--surf);color:var(--ink);border-color:var(--ink)}
+
+.rule{display:grid;grid-template-columns:92px 1fr;border-top:1px solid var(--line);align-items:start;margin-top:6px}
+.rule-t{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--mid);padding:16px 0;border-right:1px solid var(--line)}
+.rule-l{padding:16px 0 16px 28px;font-size:15px;color:var(--mid);letter-spacing:.03em}
+
+.board{display:grid;grid-template-columns:66px repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
+.board-h{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid);padding:8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.board-t{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid);padding:0 8px;border-right:1px solid var(--line);height:var(--slot);line-height:var(--slot)}
+.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);height:var(--slot);transition:background .45s ease}
+.cell.on{background:var(--green)}
+.cell.gap{background:var(--surf)}
+
+.hero{display:grid;grid-template-columns:1fr 460px;gap:60px;padding:74px 0 66px;align-items:start}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mid);letter-spacing:.06em;margin-bottom:24px}
+h1{font-size:clamp(38px,4.8vw,58px)}
+.lede{margin-top:26px;max-width:36ch;color:var(--mid);font-size:19px}
+.acts{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+.cap{display:flex;justify-content:space-between;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid)}
+
+.g2{display:grid;grid-template-columns:92px 1fr;border-left:1px solid var(--line)}
+.g2>.sp{border-right:1px solid var(--line)}
+.pane{padding:36px 30px 44px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pane h2{font-size:30px;max-width:20ch}
+.pane p.sub{margin-top:14px;color:var(--mid);max-width:52ch}
+
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:32px;align-items:start}
+.chat{background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:18px}
+.chat-h{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px;font-size:15px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.msg{max-width:82%;padding:10px 14px;border-radius:12px;font-size:16px;margin-bottom:10px;line-height:1.45}
+.msg.b{background:var(--paper);border:1px solid var(--line)}
+.msg.u{background:var(--green);color:#fff;margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid var(--green-2);color:var(--green);padding:6px 10px;border-radius:3px;background:var(--paper)}
+.chip.pick{background:var(--green);color:#fff;border-color:var(--green)}
+.flow div{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:15px 0;border-top:1px solid var(--line);font-size:16px}
+.flow b{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:400;color:var(--green)}
+.flow span{color:var(--mid)}
+.flow em{font-style:normal;color:var(--ink);display:block}
+
+.auto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.auto div{padding:26px 28px 32px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.auto h4{font-size:18px;font-weight:500;margin-bottom:8px}
+.auto p{font-size:15px;color:var(--mid);line-height:1.5}
+.auto b{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green-2);font-weight:400;display:block;margin-bottom:12px}
+
+.roles{display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
+.role{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 22px 24px;background:transparent;cursor:pointer;text-align:left;font-family:'Manrope',sans-serif;font-size:19px;font-weight:500;color:var(--ink);border-top:0;transition:background .2s}
+.role:hover{background:var(--surf)}
+.role[aria-selected="true"]{background:var(--green);color:#fff}
+.role-k{font-family:'JetBrains Mono',monospace;font-size:12px;display:block;margin-bottom:8px;color:var(--mid);font-weight:400}
+.role[aria-selected="true"] .role-k{color:var(--green-2)}
+.rl{margin-top:22px}
+.rl div{display:grid;grid-template-columns:170px 1fr;gap:22px;padding:15px 0;border-top:1px solid var(--line);font-size:16px}
+.rl span{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--green)}
+
+.day{display:grid;grid-template-columns:92px repeat(2,minmax(0,1fr));border-left:1px solid var(--line)}
+.day-h{padding:20px 24px 6px;border-right:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mid)}
+.day-c{padding:0 24px 30px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:54px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--line);font-size:16px;color:var(--mid)}
+.ev b{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:400;color:var(--ink)}
+.ev.ok b{color:var(--green)}
+
+.calc{display:grid;grid-template-columns:92px 1fr 1fr;border-left:1px solid var(--line)}
+.ci{padding:34px 30px 40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.co{padding:34px 30px 40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surf)}
+.f{margin-bottom:22px}
+.f label{display:block;font-size:15px;color:var(--mid);margin-bottom:8px}
+.fx{display:flex;align-items:stretch;border:1px solid var(--line);background:var(--surf);border-radius:3px}
+.fx:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(44,92,75,.12)}
+.f input{width:100%;font-family:'JetBrains Mono',monospace;font-size:22px;background:transparent;border:0;padding:10px 14px;color:var(--ink)}
+.f input:focus{outline:0}
+.f input::-webkit-outer-spin-button,.f input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.f input[type=number]{-moz-appearance:textfield}
+.st{width:44px;border:0;border-left:1px solid var(--line);background:transparent;font-size:19px;color:var(--mid);cursor:pointer;font-family:'JetBrains Mono',monospace}
+.st:hover{background:var(--green);color:#fff}
+.hint{font-size:14px;color:var(--mid);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.hint em{font-style:normal;border-bottom:1px dashed var(--green-2)}
+.form{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mid);line-height:1.6}
+.form code{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink)}
+.form b{font-weight:400;color:var(--green)}
+.loss{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:20px}
+.loss i{height:26px;background:var(--green);display:block}
+.loss i.e{background:transparent;border:1px solid var(--line)}
+.sum{font-family:'Manrope',sans-serif;font-weight:600;font-size:34px;margin:18px 0 6px;letter-spacing:-.02em}
+.co p{font-size:16px;color:var(--mid);max-width:32ch}
+
+.foot{display:grid;grid-template-columns:92px 1fr;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.foot>div:first-child{border-right:1px solid var(--line)}
+.fc{padding:42px 30px 52px;border-right:1px solid var(--line);display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+.fc h4{font-size:25px;max-width:22ch;font-weight:500}
+.forma{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mid);text-align:right}
+.forma b{display:block;color:var(--ink);font-weight:400;letter-spacing:.12em;font-size:15px;margin-bottom:4px}
+.badge{position:fixed;left:16px;bottom:16px;font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--ink);color:var(--surf);padding:7px 12px}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:34px;padding:44px 0}
+  .hd nav{display:none}
+  .roles,.day,.calc,.auto,.tg{grid-template-columns:1fr;gap:26px}
+  .g2,.foot{grid-template-columns:1fr}
+  .rule{grid-template-columns:58px 1fr}
+  .wrap{padding:0 20px}
+  .rl div,.flow div{grid-template-columns:1fr;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hd"><div class="wrap hd-in">
+  <span class="logo">ПРАКТИКА</span>
+  <nav><a href="#zapis">Как записаться</a><a href="#auto">Что работает само</a><a href="#day">День клиники</a><a href="#calc">Расчёт</a></nav>
+  <a href="#zapis" class="btn">Записаться</a>
+</div></header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Стоматология · 4 кресла · запись круглосуточно</p>
+      <h1>Записаться можно в час ночи. Ответят за восемь секунд</h1>
+      <p class="lede">Пациент пишет в Telegram или открывает сайт, видит свободные окна и выбирает своё. Администратор в этом не участвует.</p>
+      <div class="acts">
+        <a href="#zapis" class="btn">Посмотреть, как это работает</a>
+        <a href="#calc" class="btn btn-q">Посчитать загрузку</a>
+      </div>
+    </div>
+    <div>
+      <div class="board" id="board"></div>
+      <div class="cap"><span>Вторник, 12 марта</span><span><span id="cnt">33</span> из 44 окон заняты</span></div>
+    </div>
+  </section>
+
+  <div class="rule" id="zapis"><div class="rule-t">09:00</div><div class="rule-l">Как пациент записывается сам</div></div>
+  <div class="g2"><div class="sp"></div><div class="pane">
+    <h2>Три сообщения — и приём в расписании</h2>
+    <p class="sub">Бот знает загрузку каждого кресла и длительность процедуры, поэтому предлагает только те окна, куда пациент реально помещается.</p>
+    <div class="tg">
+      <div class="chat">
+        <div class="chat-h"><span class="av">П</span><span>Клиника ПРАКТИКА<br><span style="color:var(--mid);font-size:13px">бот · онлайн</span></span></div>
+        <div class="msg u">Здравствуйте, хочу на чистку</div>
+        <div class="msg b">Чистка занимает 40 минут. Ближайшие окна:</div>
+        <div class="chips"><span class="chip">Чт 10:00</span><span class="chip pick">Чт 15:30</span><span class="chip">Пт 09:00</span></div>
+        <div class="msg b">Записал: четверг, 15:30, кресло 2, гигиенист Полина. Напомню за сутки и за два часа.</div>
+        <div class="msg u">Спасибо</div>
+      </div>
+      <div class="flow">
+        <div><b>00:08</b><span><em>Бот ответил</em>Днём, ночью, в выходной — одинаково</span></div>
+        <div><b>00:40</b><span><em>Окна подобраны</em>С учётом кресла, врача и длительности</span></div>
+        <div><b>01:10</b><span><em>Приём в расписании</em>Попал в CRM без участия администратора</span></div>
+        <div><b>−24 ч</b><span><em>Напоминание</em>Пациент подтверждает одной кнопкой</span></div>
+        <div><b>Отмена</b><span><em>Окно ушло в лист ожидания</em>Предложено следующему, кто ждал</span></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="rule" id="auto"><div class="rule-t">11:00</div><div class="rule-l">Что работает без администратора</div></div>
+  <div class="auto">
+    <div><b>Telegram · сайт · звонок</b><h4>Приём обращений</h4><p>Бот отвечает в мессенджере и на сайте. Пропущенный звонок возвращается сообщением через минуту.</p></div>
+    <div><b>Круглосуточно</b><h4>Запись и перенос</h4><p>Пациент выбирает окно сам. Переносит тоже сам — без звонка и очереди у стойки.</p></div>
+    <div><b>−24 ч и −2 ч</b><h4>Напоминания</h4><p>Два касания перед приёмом. Неявки падают примерно вдвое.</p></div>
+    <div><b>Автоматически</b><h4>Лист ожидания</h4><p>Кто-то отменил — окно уходит тем, кто просил раньше. Кресло не простаивает.</p></div>
+    <div><b>Через 6 месяцев</b><h4>Возврат на осмотр</h4><p>Система сама пишет тем, кто давно не был. Без обзвона по списку.</p></div>
+    <div><b>Каждое утро в 8:00</b><h4>Отчёт по креслам</h4><p>Загрузка, неявки, выручка за вчера. Владельцу в Telegram, не в Excel.</p></div>
+  </div>
+
+  <div class="rule" id="roles"><div class="rule-t">13:00</div><div class="rule-l">Что меняется для каждого</div></div>
+  <div class="roles">
+    <div style="border-right:1px solid var(--line);border-bottom:1px solid var(--line)"></div>
+    <button class="role" role="tab" aria-selected="true" data-r="0"><span class="role-k">01</span>Владелец</button>
+    <button class="role" role="tab" aria-selected="false" data-r="1"><span class="role-k">02</span>Управляющий</button>
+    <button class="role" role="tab" aria-selected="false" data-r="2"><span class="role-k">03</span>Администратор</button>
+  </div>
+  <div class="g2"><div class="sp"></div><div class="pane"><h2 id="rh"></h2><div class="rl" id="rl"></div></div></div>
+
+  <div class="rule" id="day"><div class="rule-t">15:00</div><div class="rule-l">Тот же вторник, до и после</div></div>
+  <div class="day">
+    <div class="day-h">Кресло 2</div><div class="day-h">Было</div><div class="day-h">Стало</div>
+    <div></div>
+    <div class="day-c">
+      <div class="ev"><b>09:40</b><span>Звонок. Админ на кассе — трубку не взяли</span></div>
+      <div class="ev"><b>10:00</b><span>Кресло свободно, никто не записан</span></div>
+      <div class="ev"><b>11:15</b><span>Пациент не пришёл и не предупредил</span></div>
+      <div class="ev"><b>16:30</b><span>Забыли позвать на повторный приём</span></div>
+    </div>
+    <div class="day-c">
+      <div class="ev ok"><b>09:40</b><span>Бот принял обращение и записал на 10:00</span></div>
+      <div class="ev ok"><b>10:00</b><span>Приём идёт</span></div>
+      <div class="ev ok"><b>11:15</b><span>Отмена за час — окно занял пациент из листа ожидания</span></div>
+      <div class="ev ok"><b>16:30</b><span>Приглашение ушло само, пациент подтвердил</span></div>
+    </div>
+  </div>
+
+  <div class="rule" id="calc"><div class="rule-t">18:00</div><div class="rule-l">Сколько окон вы закроете</div></div>
+  <div class="calc">
+    <div></div>
+    <div class="ci">
+      <p class="hint">Подставьте <em>свои числа</em> — расчёт пересчитается</p>
+      <div class="f"><label for="a">Кресел в клинике</label><div class="fx"><input class="mono" id="a" type="number" value="4" min="1" max="20"><button class="st" data-s="a" data-d="-1" aria-label="Меньше">−</button><button class="st" data-s="a" data-d="1" aria-label="Больше">+</button></div></div>
+      <div class="f"><label for="b">Обращений в день</label><div class="fx"><input class="mono" id="b" type="number" value="34" min="1" max="300"><button class="st" data-s="b" data-d="-1" aria-label="Меньше">−</button><button class="st" data-s="b" data-d="1" aria-label="Больше">+</button></div></div>
+      <div class="f"><label for="c">Средний чек, ₽</label><div class="fx"><input class="mono" id="c" type="number" value="7400" min="500" step="100"><button class="st" data-s="c" data-d="-100" aria-label="Меньше">−</button><button class="st" data-s="c" data-d="100" aria-label="Больше">+</button></div></div>
+      <div class="f"><label for="d">Сколько обращений теряется сейчас, %</label><div class="fx"><input class="mono" id="d" type="number" value="12" min="0" max="60"><button class="st" data-s="d" data-d="-1" aria-label="Меньше">−</button><button class="st" data-s="d" data-d="1" aria-label="Больше">+</button></div></div>
+    </div>
+    <div class="co">
+      <div class="loss" id="loss"></div>
+      <p>Неделя окон. Закрашенные — те, что закрывает автоматизация.</p>
+      <div class="sum" id="sum">+ 752 000 ₽</div>
+      <p>Дополнительная выручка в месяц при ваших вводных.</p>
+      <div class="form">
+        <b>Как считаем.</b> <code id="fml"></code><br>
+        Ничего не подставляем от себя: все четыре числа задаёте вы. Последнее — единственное допущение, и его тоже видно.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div></div><div class="fc">
+    <h4>ПРАКТИКА — демо-проект. Соберём такой под вашу нишу.</h4>
+    <div class="forma"><b>ФОРМА</b>AI-автоматизация<br>studiya-forma.ru</div>
+  </div></div>
+
+</main>
+<div class="badge">Макет v2 · дизайн-направление</div>
+
+<script>
+const R=[
+ {h:'Видно, где деньги, без сведения таблиц',i:[['+752 000 ₽','в месяц за счёт закрытых окон'],['8:00 каждый день','отчёт по загрузке кресел в Telegram'],['Без найма','рост записи не требует второго администратора']]},
+ {h:'Расписание сходится само',i:[['−2,5 часа','в день не уходит на переносы и обзвон'],['Один экран','все кресла и врачи в общем расписании'],['Ноль потерь','отменённое окно уходит в лист ожидания сразу']]},
+ {h:'Стойка перестаёт быть колл-центром',i:[['Бот','берёт запись, перенос и напоминания'],['Только люди','остаётся встреча пациента и касса'],['Без «перезвоню»','очередь у стойки не блокирует запись']]}
+];
+function draw(n){
+ document.getElementById('rh').textContent=R[n].h;
+ document.getElementById('rl').innerHTML=R[n].i.map(x=>'<div><span>'+x[0]+'</span><em style="font-style:normal">'+x[1]+'</em></div>').join('');
+}
+document.querySelectorAll('.role').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.role').forEach(x=>x.setAttribute('aria-selected','false'));
+ b.setAttribute('aria-selected','true');draw(+b.dataset.r);
+});
+draw(0);
+
+const board=document.getElementById('board');
+const times=['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+let h='<div class="board-h"></div>';
+for(let c=1;c<=4;c++)h+='<div class="board-h">Кресло '+c+'</div>';
+const free=[[1,0],[2,3],[4,2],[6,3],[7,1],[8,0],[9,2],[10,3],[3,1],[5,0],[0,2]];
+times.forEach((t,r)=>{
+ h+='<div class="board-t">'+t+'</div>';
+ for(let c=0;c<4;c++){
+  const f=free.some(e=>e[0]===r&&e[1]===c);
+  h+='<div class="cell'+(f?' gap':'')+'"></div>';
+ }
+});
+board.innerHTML=h;
+const cells=[...board.querySelectorAll('.cell:not(.gap)')];
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)cells.forEach(c=>c.classList.add('on'));
+else cells.forEach((c,i)=>setTimeout(()=>c.classList.add('on'),200+i*26));
+
+const $=id=>document.getElementById(id);
+function calc(){
+ const b=+$('b').value||0,c=+$('c').value||0,d=+$('d').value||0;
+ const lostDay=b*d/100, week=Math.round(lostDay*7), month=Math.round(lostDay*30*c);
+ const fill=Math.min(48,week);
+ $('loss').innerHTML=Array.from({length:48},(_,i)=>'<i class="'+(i<fill?'':'e')+'"></i>').join('');
+ $('sum').textContent='+ '+month.toLocaleString('ru-RU')+' ₽';
+ $('fml').textContent=b+' обращений × '+d+'% × '+c.toLocaleString('ru-RU')+' ₽ × 30 дней';
+ $('cnt').textContent=Math.round(week);
+}
+['a','b','c','d'].forEach(i=>$(i).oninput=calc);
+document.querySelectorAll('.st').forEach(btn=>btn.onclick=()=>{
+ const el=$(btn.dataset.s);
+ el.value=Math.max(+el.min||0,Math.min(+el.max||1e6,(+el.value||0)+(+btn.dataset.d)));
+ calc();
+});
+calc();
+</script>
+</body>
+</html>

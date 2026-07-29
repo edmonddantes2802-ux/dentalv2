@@ -1,0 +1,43 @@
+---
+/**
+ * Временной разделитель секций: `09:00 — Как пациент записывается сам`.
+ * Метки времени несут смысл (день клиники — последовательность),
+ * нумерация 01/02/03 запрещена как декоративная.
+ */
+interface Props {
+	time: string;
+	label: string;
+	id?: string;
+}
+
+const { time, label, id } = Astro.props;
+---
+
+<div class="rule" id={id}>
+	<span class="rule-time mono-label">{time}</span>
+	<span class="rule-label">{label}</span>
+</div>
+
+<style>
+	.rule {
+		display: grid;
+		grid-template-columns: var(--layout-time-col) 1fr;
+		align-items: start;
+		border-top: var(--rule-border);
+	}
+
+	.rule-time {
+		font-family: var(--rule-time-font);
+		font-size: var(--rule-time-size);
+		color: var(--rule-time-color);
+		padding: var(--rule-pad-y) 0;
+		border-right: var(--rule-border);
+	}
+
+	.rule-label {
+		padding: var(--rule-pad-y) 0 var(--rule-pad-y) var(--rule-label-pad-l);
+		font-size: 15px;
+		color: var(--rule-label-color);
+		letter-spacing: 0.03em;
+	}
+</style>

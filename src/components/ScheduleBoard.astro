@@ -1,0 +1,112 @@
+---
+/**
+ * Сетка расписания: кресла по горизонтали, время по вертикали.
+ * Сигнатура проекта — герой первого экрана и структурный каркас страницы.
+ * Занятые окна — акцентный зелёный; пустые показываются пустыми:
+ * светлая ячейка, без тревожных цветов и штриховки.
+ */
+interface Props {
+	chairs?: number;
+	times?: string[];
+	/** Свободные окна: пары [строка времени, номер кресла], с нуля */
+	freeSlots?: [number, number][];
+	caption?: string;
+	note?: string;
+}
+
+const {
+	chairs = 4,
+	times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'],
+	freeSlots = [
+		[0, 2], [1, 0], [2, 3], [3, 1], [4, 2], [5, 0],
+		[6, 3], [7, 1], [8, 0], [9, 2], [10, 3],
+	],
+	caption,
+	note,
+} = Astro.props;
+
+const isFree = (row: number, col: number) =>
+	freeSlots.some(([r, c]) => r === row && c === col);
+
+const total = times.length * chairs;
+const busy = total - freeSlots.length;
+const summary = `Расписание: ${chairs} кресла, ${times[0]}–${times[times.length - 1]}, занято ${busy} из ${total} окон`;
+---
+
+<figure class="board-wrap">
+	<div class="board" style={`--chairs: ${chairs}`} role="img" aria-label={summary}>
+		<div class="board-h" aria-hidden="true"></div>
+		{Array.from({ length: chairs }, (_, c) => (
+			<div class="board-h mono-label" aria-hidden="true">Кресло {c + 1}</div>
+		))}
+		{times.map((time, row) => (
+			<>
+				<div class="board-t mono-label" aria-hidden="true">{time}</div>
+				{Array.from({ length: chairs }, (_, col) => (
+					<div class:list={['cell', isFree(row, col) ? 'is-free' : 'is-busy']} aria-hidden="true" />
+				))}
+			</>
+		))}
+	</div>
+	{(caption || note) && (
+		<figcaption class="cap mono-label">
+			<span>{caption}</span>
+			<span>{note}</span>
+		</figcaption>
+	)}
+</figure>
+
+<style>
+	.board-wrap {
+		margin: 0;
+	}
+
+	.board {
+		display: grid;
+		grid-template-columns: var(--board-time-col) repeat(var(--chairs), minmax(0, 1fr));
+		border-left: var(--board-grid-line);
+	}
+
+	.board-h {
+		font-family: var(--board-head-font);
+		font-size: var(--board-head-size);
+		color: var(--board-head-color);
+		padding: 8px;
+		border-right: var(--board-grid-line);
+		border-bottom: var(--board-grid-line);
+	}
+
+	.board-t {
+		font-family: var(--board-head-font);
+		font-size: var(--board-head-size);
+		color: var(--board-head-color);
+		padding: 0 8px;
+		height: var(--board-slot-h);
+		line-height: var(--board-slot-h);
+		border-right: var(--board-grid-line);
+	}
+
+	.cell {
+		height: var(--board-slot-h);
+		border-right: var(--board-grid-line);
+		border-bottom: var(--board-grid-line);
+		transition: background var(--motion-cell);
+	}
+
+	.cell.is-busy {
+		background: var(--board-cell-busy);
+	}
+
+	.cell.is-free {
+		background: var(--board-cell-free);
+	}
+
+	.cap {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 12px;
+		font-size: var(--board-cap-size);
+		color: var(--board-cap-color);
+	}
+</style>
