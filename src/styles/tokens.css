@@ -81,6 +81,10 @@
   --header-border: 1px solid var(--color-border);
   --header-nav-size: 16px;
   --header-nav-color: var(--color-text-muted);
+  --header-phone-size: 15px;
+  --header-phone-color: var(--color-text);
+  --header-phone-icon-color: var(--color-accent);
+  --header-gap-tight: 10px;
 
   /* TimeRule — временной разделитель секций */
   --rule-border: 1px solid var(--color-border);

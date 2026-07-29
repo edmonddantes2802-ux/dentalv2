@@ -1,7 +1,12 @@
 ---
 /**
- * Шапка: логотип, якорная навигация по секциям дня, кнопка записи.
+ * Шапка: логотип, якорная навигация по секциям дня, телефон, кнопка записи.
  * Sticky, на фоне страницы, отделена линией сетки.
+ *
+ * Номер виден на всех размерах экрана, включая мобильные — для трафика
+ * с телефона по срочному случаю дозвон важнее компактности шапки.
+ * На ≤560px строка переносится (логотип+телефон / кнопка), а не прячет
+ * номер за иконкой.
  */
 const nav = [
 	{ href: '#zapis', label: 'Как записаться' },
@@ -9,6 +14,9 @@ const nav = [
 	{ href: '#day', label: 'День клиники' },
 	{ href: '#calc', label: 'Расчёт' },
 ];
+
+const phoneDisplay = '+7 929 992-28-84';
+const phoneHref = 'tel:+79299922884';
 ---
 
 <header class="hd">
@@ -17,6 +25,12 @@ const nav = [
 		<nav>
 			{nav.map((item) => <a href={item.href}>{item.label}</a>)}
 		</nav>
+		<a class="phone mono-label" href={phoneHref} aria-label={`Позвонить: ${phoneDisplay}`}>
+			<svg class="phone-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1L6.6 10.8Z"/>
+			</svg>
+			{phoneDisplay}
+		</a>
 		<a href="#zapis" class="btn">Записаться</a>
 	</div>
 </header>
@@ -61,9 +75,57 @@ const nav = [
 		color: var(--color-text);
 	}
 
+	.phone {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: var(--header-phone-size);
+		color: var(--header-phone-color);
+		text-decoration: none;
+		white-space: nowrap;
+		border-bottom: 1px solid transparent;
+		transition: border-color var(--motion-fast), color var(--motion-fast);
+	}
+
+	.phone:hover {
+		border-color: var(--color-text);
+	}
+
+	.phone-icon {
+		color: var(--header-phone-icon-color);
+		flex-shrink: 0;
+	}
+
 	@media (max-width: 900px) {
 		nav {
 			display: none;
+		}
+
+		/* Без навигации телефон больше не прижат к кнопке margin-left:auto на nav */
+		.phone {
+			margin-left: auto;
+		}
+	}
+
+	@media (max-width: 560px) {
+		/* Не сжимаем и не прячем номер за иконкой — переносим кнопку записи
+		   на вторую строку, чтобы номер всегда читался целиком. */
+		.hd-in {
+			flex-wrap: wrap;
+			height: auto;
+			padding-block: 12px;
+			gap: var(--header-gap-tight);
+		}
+
+		.phone {
+			margin-left: 0;
+			order: 2;
+		}
+
+		.btn {
+			order: 3;
+			width: 100%;
+			text-align: center;
 		}
 	}
 </style>
