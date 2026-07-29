@@ -18,7 +18,6 @@
  * оживает только во вьюпорте» здесь сделан вручную через
  * IntersectionObserver внутри скрипта самого компонента.
  */
-import TimeRule from './TimeRule.astro';
 import EventFeed from './EventFeed.astro';
 import { feedEventTexts, feedDemoNote } from '../data/feed';
 
@@ -46,20 +45,17 @@ function buildFallbackEvents() {
 const fallbackEvents = buildFallbackEvents();
 ---
 
-<TimeRule id="feed" time="10:00" label="И так весь день" />
-<div class="g2">
-	<div class="sp"></div>
-	<div class="pane">
-		<h2>Ни одно из этих действий не сделал человек</h2>
-		<p class="sub">
-			Каждая строка — событие в расписании клиники. Администратор в это время встречает
-			пациентов в холле.
-		</p>
-		<div class="feed-shell" id="feed-shell" data-texts={JSON.stringify(feedEventTexts)}>
-			<EventFeed events={fallbackEvents} demoNote={feedDemoNote} />
-		</div>
+<section class="section" id="feed">
+	<p class="section-eyebrow mono-label">И так весь день</p>
+	<h2>Ни одно из этих действий не сделал человек</h2>
+	<p class="sub">
+		Каждая строка — событие в расписании клиники. Администратор в это время встречает
+		пациентов в холле.
+	</p>
+	<div class="feed-shell" id="feed-shell" data-texts={JSON.stringify(feedEventTexts)}>
+		<EventFeed events={fallbackEvents} demoNote={feedDemoNote} />
 	</div>
-</div>
+</section>
 
 <script>
 	interface FeedEventText {
@@ -137,45 +133,8 @@ const fallbackEvents = buildFallbackEvents();
 </script>
 
 <style>
-	.g2 {
-		display: grid;
-		grid-template-columns: var(--layout-time-col) 1fr;
-		border-left: 1px solid var(--color-border);
-	}
-
-	.sp {
-		border-right: 1px solid var(--color-border);
-	}
-
-	.pane {
-		padding: 36px 30px 44px;
-		border-right: 1px solid var(--color-border);
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.pane h2 {
-		font-size: 30px;
-		max-width: 20ch;
-	}
-
-	.sub {
-		margin-top: 14px;
-		color: var(--color-text-muted);
-		max-width: 52ch;
-	}
-
 	.feed-shell {
 		margin-top: 32px;
 		max-width: 62ch;
-	}
-
-	@media (max-width: 900px) {
-		.g2 {
-			grid-template-columns: 1fr;
-		}
-
-		.sp {
-			display: none;
-		}
 	}
 </style>

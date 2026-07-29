@@ -8,7 +8,6 @@
  * инкремент браузера), а расчёт и сетка уже показывают пример на
  * дефолтных значениях — их считает Astro на сборке, не браузер.
  */
-import TimeRule from './TimeRule.astro';
 import {
 	calculatorFields,
 	calculatorHint,
@@ -33,47 +32,48 @@ const formula = `${requests} обращения × ${lossPct}% × ${price.toLoca
 const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 ---
 
-<TimeRule id="calc" time="18:00" label="Сколько окон вы закроете" />
-<div class="calc" id="calc-panel">
-	<div class="sp"></div>
-	<div class="ci">
-		<p class="hint">
-			Подставьте <em>свои числа</em> — расчёт пересчитается
-		</p>
-		{calculatorFields.map((f) => (
-			<div class="f">
-				<label for={`calc-${f.id}`}>{f.label}</label>
-				<div class="fx">
-					<input
-						class="mono-label"
-						id={`calc-${f.id}`}
-						type="number"
-						value={f.value}
-						min={f.min}
-						max={f.max}
-						step={f.step}
-					/>
-					<button type="button" class="st" data-target={f.id} data-step={-f.step} aria-label="Меньше">−</button>
-					<button type="button" class="st" data-target={f.id} data-step={f.step} aria-label="Больше">+</button>
+<section class="section" id="calc">
+	<h2>Сколько окон вы закроете</h2>
+	<div class="calc" id="calc-panel">
+		<div class="ci">
+			<p class="hint">
+				Подставьте <em>свои числа</em> — расчёт пересчитается
+			</p>
+			{calculatorFields.map((f) => (
+				<div class="f">
+					<label for={`calc-${f.id}`}>{f.label}</label>
+					<div class="fx">
+						<input
+							class="mono-label"
+							id={`calc-${f.id}`}
+							type="number"
+							value={f.value}
+							min={f.min}
+							max={f.max}
+							step={f.step}
+						/>
+						<button type="button" class="st" data-target={f.id} data-step={-f.step} aria-label="Меньше">−</button>
+						<button type="button" class="st" data-target={f.id} data-step={f.step} aria-label="Больше">+</button>
+					</div>
 				</div>
-			</div>
-		))}
-	</div>
-	<div class="co">
-		<div class="loss" id="calc-grid" role="img" aria-label={calculatorGridCaption}>
-			{cells.map((lost) => (
-				<i class:list={[{ 'is-lost': lost }]} aria-hidden="true"></i>
 			))}
 		</div>
-		<p>{calculatorGridCaption}</p>
-		<div class="sum" id="calc-sum">{sumText}</div>
-		<p>{calculatorSumCaption}</p>
-		<div class="form">
-			<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
-			{calculatorFormulaNote}
+		<div class="co">
+			<div class="loss" id="calc-grid" role="img" aria-label={calculatorGridCaption}>
+				{cells.map((lost) => (
+					<i class:list={[{ 'is-lost': lost }]} aria-hidden="true"></i>
+				))}
+			</div>
+			<p>{calculatorGridCaption}</p>
+			<div class="sum" id="calc-sum">{sumText}</div>
+			<p>{calculatorSumCaption}</p>
+			<div class="form">
+				<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
+				{calculatorFormulaNote}
+			</div>
 		</div>
 	</div>
-</div>
+</section>
 
 <script>
 	const root = document.getElementById('calc-panel');
@@ -123,23 +123,15 @@ const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 <style>
 	.calc {
 		display: grid;
-		grid-template-columns: var(--layout-time-col) 1fr 1fr;
-		border-left: 1px solid var(--color-border);
-	}
-
-	.sp {
-		border-right: 1px solid var(--color-border);
-	}
-
-	.ci,
-	.co {
-		padding: var(--calc-pad);
-		border-right: 1px solid var(--color-border);
-		border-bottom: 1px solid var(--color-border);
+		grid-template-columns: 1fr 1fr;
+		column-gap: var(--calc-col-gap);
+		margin-top: 40px;
 	}
 
 	.co {
 		background: var(--color-surface);
+		border-radius: 4px;
+		padding: var(--calc-output-pad);
 	}
 
 	.hint {
@@ -280,10 +272,7 @@ const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 	@media (max-width: 900px) {
 		.calc {
 			grid-template-columns: 1fr;
-		}
-
-		.sp {
-			display: none;
+			row-gap: 36px;
 		}
 	}
 </style>

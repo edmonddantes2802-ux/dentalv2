@@ -1,80 +1,49 @@
 ---
 /**
- * Секция «09:00 — Как пациент записывается сам»:
+ * Секция «Как пациент записывается сам»:
  * слева диалог с ботом в Telegram, справа хронометраж записи.
  * Контент лежит в src/data/booking.ts и правится без разработчика.
  */
-import TimeRule from './TimeRule.astro';
 import { chatHeader, chatItems, bookingFlow } from '../data/booking';
 ---
 
-<TimeRule id="zapis" time="09:00" label="Как пациент записывается сам" />
-<div class="g2">
-	<div class="sp"></div>
-	<div class="pane">
-		<h2>Три сообщения — и приём в расписании</h2>
-		<p class="sub">
-			Бот знает загрузку каждого кресла и длительность процедуры, поэтому предлагает
-			только те окна, куда пациент реально помещается.
-		</p>
-		<div class="tg">
-			<div class="chat">
-				<div class="chat-h">
-					<span class="av" aria-hidden="true">{chatHeader.initial}</span>
-					<span>{chatHeader.name}<br /><span class="chat-status">{chatHeader.status}</span></span>
-				</div>
-				{chatItems.map((item) =>
-					item.type === 'message' ? (
-						<div class:list={['msg', item.from === 'user' ? 'u' : 'b']}>{item.text}</div>
-					) : (
-						<div class="chips">
-							{item.options.map((chip) => (
-								<span class:list={['chip', 'mono-label', { pick: chip.picked }]}>{chip.label}</span>
-							))}
-						</div>
-					)
-				)}
+<section class="section" id="zapis">
+	<p class="section-eyebrow mono-label">Как пациент записывается сам</p>
+	<h2>Три сообщения — и приём в расписании</h2>
+	<p class="sub">
+		Бот знает загрузку каждого кресла и длительность процедуры, поэтому предлагает
+		только те окна, куда пациент реально помещается.
+	</p>
+	<div class="tg">
+		<div class="chat">
+			<div class="chat-h">
+				<span class="av" aria-hidden="true">{chatHeader.initial}</span>
+				<span>{chatHeader.name}<br /><span class="chat-status">{chatHeader.status}</span></span>
 			</div>
-			<div class="flow">
-				{bookingFlow.map((step) => (
-					<div>
-						<b class="mono-label">{step.mark}</b>
-						<span><em>{step.title}</em>{step.detail}</span>
+			{chatItems.map((item) =>
+				item.type === 'message' ? (
+					<div class:list={['msg', item.from === 'user' ? 'u' : 'b']}>{item.text}</div>
+				) : (
+					<div class="chips">
+						{item.options.map((chip) => (
+							<span class:list={['chip', 'mono-label', { pick: chip.picked }]}>{chip.label}</span>
+						))}
 					</div>
-				))}
-			</div>
+				)
+			)}
+		</div>
+		<div class="flow">
+			{bookingFlow.map((step) => (
+				<div>
+					<b class="mono-label">{step.mark}</b>
+					<span><em>{step.title}</em>{step.detail}</span>
+				</div>
+			))}
 		</div>
 	</div>
-</div>
+</section>
 
 <style>
-	.g2 {
-		display: grid;
-		grid-template-columns: var(--layout-time-col) 1fr;
-		border-left: 1px solid var(--color-border);
-	}
-
-	.sp {
-		border-right: 1px solid var(--color-border);
-	}
-
-	.pane {
-		padding: 36px 30px 44px;
-		border-right: 1px solid var(--color-border);
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.pane h2 {
-		font-size: 30px;
-		max-width: 20ch;
-	}
-
-	.sub {
-		margin-top: 14px;
-		color: var(--color-text-muted);
-		max-width: 52ch;
-	}
-
 	.tg {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -189,14 +158,6 @@ import { chatHeader, chatItems, bookingFlow } from '../data/booking';
 	}
 
 	@media (max-width: 900px) {
-		.g2 {
-			grid-template-columns: 1fr;
-		}
-
-		.sp {
-			display: none;
-		}
-
 		.tg {
 			grid-template-columns: 1fr;
 			gap: 26px;

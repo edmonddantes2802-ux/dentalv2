@@ -114,4 +114,38 @@
     color: var(--btn-quiet-fg);
     border-color: var(--color-text);
   }
+
+  /* Airy-секции: воздух вместо рамок и колонки времени под TimeRule.
+     Использует BookingSection, FeedSection, AutomationsSection,
+     RolesSection, CalculatorSection. Исключение — DaySection
+     («было / стало»): там время содержательно, сохраняет свою рамочную
+     сетку с TimeRule и в этот класс не входит. */
+  .section {
+    padding-block: var(--section-gap-y);
+    scroll-margin-top: var(--header-h);
+  }
+
+  .section-eyebrow {
+    font-size: var(--text-label-m);
+    color: var(--color-text-muted);
+    letter-spacing: 0.06em;
+    margin-bottom: var(--section-eyebrow-gap);
+  }
+
+  .section h2 {
+    font-size: 30px;
+    max-width: var(--section-title-max);
+  }
+
+  .section .sub {
+    margin-top: 14px;
+    color: var(--color-text-muted);
+    max-width: 52ch;
+  }
+
+  @media (max-width: 900px) {
+    .section {
+      padding-block: var(--section-gap-y-mobile);
+    }
+  }
 }

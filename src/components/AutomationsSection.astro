@@ -1,35 +1,32 @@
 ---
 /**
- * Секция «11:00 — что работает без администратора».
- * Шесть ячеек сетки 3×2 на колонках страницы, без скруглений: контент
- * разделён линиями, карточек нет (запрет из CLAUDE.md).
+ * Секция «что работает без администратора».
+ * Шесть блоков, разделённых воздухом — без рамок, без скруглений
+ * (карточки по-прежнему запрещены, CLAUDE.md).
  */
-import TimeRule from './TimeRule.astro';
 import { automations } from '../data/automations';
 ---
 
-<TimeRule id="auto" time="11:00" label="Что работает без администратора" />
-<div class="auto">
-	{automations.map((item) => (
-		<div class="auto-cell">
-			<b class="auto-label">{item.label}</b>
-			<h3>{item.title}</h3>
-			<p>{item.description}</p>
-		</div>
-	))}
-</div>
+<section class="section" id="auto">
+	<h2>Что работает без администратора</h2>
+	<div class="auto-grid">
+		{automations.map((item) => (
+			<div class="auto-item">
+				<b class="auto-label">{item.label}</b>
+				<h3>{item.title}</h3>
+				<p>{item.description}</p>
+			</div>
+		))}
+	</div>
+</section>
 
 <style>
-	.auto {
+	.auto-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		border-top: var(--auto-grid-border);
-	}
-
-	.auto-cell {
-		padding: var(--auto-pad);
-		border-right: var(--auto-grid-border);
-		border-bottom: var(--auto-grid-border);
+		column-gap: var(--auto-gap-x);
+		row-gap: var(--auto-gap-y);
+		margin-top: 40px;
 	}
 
 	.auto-label {
@@ -41,21 +38,22 @@ import { automations } from '../data/automations';
 		margin-bottom: 12px;
 	}
 
-	.auto-cell h3 {
+	.auto-item h3 {
 		font-size: var(--auto-title-size);
 		font-weight: var(--auto-title-weight);
 		margin-bottom: 8px;
 	}
 
-	.auto-cell p {
+	.auto-item p {
 		font-size: var(--auto-text-size);
 		color: var(--auto-text-color);
 		line-height: 1.5;
 	}
 
 	@media (max-width: 900px) {
-		.auto {
+		.auto-grid {
 			grid-template-columns: 1fr;
+			row-gap: 36px;
 		}
 	}
 </style>

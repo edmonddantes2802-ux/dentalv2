@@ -34,19 +34,21 @@ const summary = `Расписание: ${chairs} кресла, ${times[0]}–${t
 ---
 
 <figure class="board-wrap">
-	<div class="board" style={`--chairs: ${chairs}`} role="img" aria-label={summary}>
-		<div class="board-h" aria-hidden="true"></div>
-		{Array.from({ length: chairs }, (_, c) => (
-			<div class="board-h mono-label" aria-hidden="true">Кресло {c + 1}</div>
-		))}
-		{times.map((time, row) => (
-			<>
-				<div class="board-t mono-label" aria-hidden="true">{time}</div>
-				{Array.from({ length: chairs }, (_, col) => (
-					<div class:list={['cell', isFree(row, col) ? 'is-free' : 'is-busy']} aria-hidden="true" />
-				))}
-			</>
-		))}
+	<div class="board-scroll">
+		<div class="board" style={`--chairs: ${chairs}`} role="img" aria-label={summary}>
+			<div class="board-h" aria-hidden="true"></div>
+			{Array.from({ length: chairs }, (_, c) => (
+				<div class="board-h mono-label" aria-hidden="true">Кресло {c + 1}</div>
+			))}
+			{times.map((time, row) => (
+				<>
+					<div class="board-t mono-label" aria-hidden="true">{time}</div>
+					{Array.from({ length: chairs }, (_, col) => (
+						<div class:list={['cell', isFree(row, col) ? 'is-free' : 'is-busy']} aria-hidden="true" />
+					))}
+				</>
+			))}
+		</div>
 	</div>
 	{(caption || note) && (
 		<figcaption class="cap mono-label">
@@ -61,9 +63,16 @@ const summary = `Расписание: ${chairs} кресла, ${times[0]}–${t
 		margin: 0;
 	}
 
+	/* На узких экранах кресла не сплющиваются: сетка прокручивается
+	   горизонтально внутри своего блока, а не давит колонки до нечитаемой
+	   ширины. На десктопе места достаточно, скролл не включается. */
+	.board-scroll {
+		overflow-x: auto;
+	}
+
 	.board {
 		display: grid;
-		grid-template-columns: var(--board-time-col) repeat(var(--chairs), minmax(0, 1fr));
+		grid-template-columns: var(--board-time-col) repeat(var(--chairs), minmax(var(--board-chair-min), 1fr));
 		border-left: var(--board-grid-line);
 	}
 

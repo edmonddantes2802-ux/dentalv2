@@ -1,6 +1,6 @@
 ---
 /**
- * Секция «13:00 — что меняется для каждого»: три вкладки
+ * Секция «что меняется для каждого»: три вкладки
  * Владелец / Управляющий / Администратор.
  *
  * Без JS все три панели рендерятся как обычные блоки друг под другом —
@@ -11,45 +11,45 @@
  * Второй остров проекта: IntersectionObserver здесь не нужен — в отличие
  * от ленты 10:00 это не автозапускающийся таймер, а обработчик клика
  * и клавиатуры, которые не тратят ресурсы, пока с ними не взаимодействуют.
+ *
+ * Сама вкладочная кнопка остаётся рамочным контролом (управляющий
+ * элемент, не декоративная сетка), панели под ней — воздух без рамок.
  */
 import ScheduleBoard from './ScheduleBoard.astro';
-import TimeRule from './TimeRule.astro';
 import { roleTabs, ownerDashboardMetrics, ownerDashboardNote } from '../data/roles';
 import { heroSchedule } from '../data/schedule';
 ---
 
-<TimeRule id="roles" time="13:00" label="Что меняется для каждого" />
+<section class="section" id="roles">
+	<h2>Что меняется для каждого</h2>
 
-<div class="roles-shell" id="roles-shell">
-	<div class="roles" role="tablist" aria-label="Роль в клинике">
-		<div class="roles-sp" aria-hidden="true"></div>
+	<div class="roles-shell" id="roles-shell">
+		<div class="roles" role="tablist" aria-label="Роль в клинике">
+			{roleTabs.map((tab, i) => (
+				<button
+					type="button"
+					class="role-btn"
+					role="tab"
+					id={`tab-${tab.key}`}
+					aria-selected={i === 0 ? 'true' : 'false'}
+					aria-controls={`panel-${tab.key}`}
+					tabindex={i === 0 ? 0 : -1}
+					data-key={tab.key}
+				>
+					<span class="role-k mono-label">{String(i + 1).padStart(2, '0')}</span>{tab.label}
+				</button>
+			))}
+		</div>
+
 		{roleTabs.map((tab, i) => (
-			<button
-				type="button"
-				class="role-btn"
-				role="tab"
-				id={`tab-${tab.key}`}
-				aria-selected={i === 0 ? 'true' : 'false'}
-				aria-controls={`panel-${tab.key}`}
-				tabindex={i === 0 ? 0 : -1}
+			<section
+				class:list={['role-panel', { 'is-active': i === 0 }]}
+				id={`panel-${tab.key}`}
+				role="tabpanel"
+				aria-labelledby={`tab-${tab.key}`}
 				data-key={tab.key}
 			>
-				<span class="role-k mono-label">{String(i + 1).padStart(2, '0')}</span>{tab.label}
-			</button>
-		))}
-	</div>
-
-	{roleTabs.map((tab, i) => (
-		<section
-			class:list={['g2', 'role-panel', { 'is-active': i === 0 }]}
-			id={`panel-${tab.key}`}
-			role="tabpanel"
-			aria-labelledby={`tab-${tab.key}`}
-			data-key={tab.key}
-		>
-			<div class="sp"></div>
-			<div class="pane">
-				<h2>{tab.heading}</h2>
+				<h3>{tab.heading}</h3>
 				<div class="rl">
 					{tab.metrics.map((m) => (
 						<div>
@@ -79,10 +79,10 @@ import { heroSchedule } from '../data/schedule';
 						<p class="dash-note">{ownerDashboardNote}</p>
 					</div>
 				)}
-			</div>
-		</section>
-	))}
-</div>
+			</section>
+		))}
+	</div>
+</section>
 
 <script>
 	const shell = document.getElementById('roles-shell');
@@ -123,13 +123,10 @@ import { heroSchedule } from '../data/schedule';
 <style>
 	.roles {
 		display: grid;
-		grid-template-columns: var(--layout-time-col) repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border-top: var(--roles-border);
 		border-left: var(--roles-border);
-	}
-
-	.roles-sp {
-		border-right: var(--roles-border);
-		border-bottom: var(--roles-border);
+		margin-top: 40px;
 	}
 
 	.role-btn {
@@ -168,25 +165,13 @@ import { heroSchedule } from '../data/schedule';
 	}
 
 	/* Панели: без JS — обычные блоки друг под другом, каждый как отдельная секция */
-	.g2 {
-		display: grid;
-		grid-template-columns: var(--layout-time-col) 1fr;
-		border-left: 1px solid var(--color-border);
+	.role-panel {
+		padding-block: 40px;
 	}
 
-	.sp {
-		border-right: 1px solid var(--color-border);
-	}
-
-	.pane {
-		padding: 36px 30px 44px;
-		border-right: 1px solid var(--color-border);
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.pane h2 {
-		font-size: 30px;
-		max-width: 24ch;
+	.role-panel h3 {
+		font-size: var(--role-panel-title-size);
+		max-width: 22ch;
 	}
 
 	/* Только после enhancement скрываем неактивные панели — без скрипта их нет смысла прятать */
@@ -228,20 +213,15 @@ import { heroSchedule } from '../data/schedule';
 	.dash-metrics {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		border: var(--dash-border);
+		column-gap: var(--dash-gap-x);
+		row-gap: var(--dash-gap-y);
 		margin-bottom: 24px;
 	}
 
 	.dash-cell {
-		padding: 18px 16px;
-		border-right: var(--dash-border);
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-	}
-
-	.dash-cell:last-child {
-		border-right: 0;
 	}
 
 	.dash-value {
@@ -265,18 +245,6 @@ import { heroSchedule } from '../data/schedule';
 			grid-template-columns: 1fr;
 		}
 
-		.roles-sp {
-			display: none;
-		}
-
-		.g2 {
-			grid-template-columns: 1fr;
-		}
-
-		.sp {
-			display: none;
-		}
-
 		.rl div {
 			grid-template-columns: 1fr;
 			gap: 4px;
@@ -284,10 +252,7 @@ import { heroSchedule } from '../data/schedule';
 
 		.dash-metrics {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-
-		.dash-cell:nth-child(2n) {
-			border-right: 0;
+			row-gap: 20px;
 		}
 	}
 </style>

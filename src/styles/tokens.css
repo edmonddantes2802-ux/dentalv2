@@ -49,7 +49,15 @@
   /* сетка страницы */
   --layout-max: 1180px;
   --layout-gutter: 32px;
-  --layout-time-col: 92px;  /* колонка временных меток, сквозная для секций */
+  --layout-time-col: 92px;  /* колонка времени — используется только там, где время предмет разговора: DaySection, подвал */
+
+  /* Секции без TimeRule: воздух вместо рамок и колонки времени.
+     Единственное исключение — «было / стало» (DaySection), там время
+     содержательно и сохраняет собственную рамочную сетку. */
+  --section-gap-y: 64px;
+  --section-gap-y-mobile: 96px; /* заметно больше десктопной — на телефоне воздух вместо рамок читается яснее */
+  --section-eyebrow-gap: 16px;
+  --section-title-max: 20ch;
 
   /* фокус */
   --focus-ring-width: 2px;
@@ -106,6 +114,7 @@
   --board-cell-free: var(--color-surface);
   --board-cap-size: var(--text-label-s);
   --board-cap-color: var(--color-text-muted);
+  --board-chair-min: 64px; /* мобильный горизонтальный скролл: кресла не сплющиваются ниже этой ширины */
 
   /* EventFeed — лента событий */
   --feed-time-col: 54px;
@@ -129,9 +138,9 @@
   --feed-clock-size: var(--text-label-m);
   --feed-clock-color: var(--color-text-muted);
 
-  /* AutomationsSection — сетка 3×2, «что работает без администратора» */
-  --auto-grid-border: 1px solid var(--color-border);
-  --auto-pad: 26px 28px 32px;
+  /* AutomationsSection — 6 блоков, разделённых воздухом, без рамок */
+  --auto-gap-x: 48px;
+  --auto-gap-y: 44px;
   --auto-label-font: var(--font-label);
   --auto-label-size: var(--text-label-s);
   --auto-label-color: var(--color-accent); /* --color-accent-muted даёт ~2.16:1 на --color-bg-page — ниже требуемых 4.5:1 */
@@ -152,8 +161,11 @@
   --day-time-done-color: var(--color-accent);
   --day-text-color: var(--color-text-muted);
 
-  /* RolesSection — вкладки Владелец / Управляющий / Администратор */
+  /* RolesSection — вкладки Владелец / Управляющий / Администратор.
+     Сама вкладочная кнопка остаётся рамочным контролом (это управляющий
+     элемент, а не декоративная сетка) — рамки убраны только у панелей. */
   --roles-border: 1px solid var(--color-border);
+  --role-panel-title-size: 26px;
   --role-btn-size: 19px;
   --role-btn-weight: 500;
   --role-btn-pad: 20px 22px 24px;
@@ -170,7 +182,8 @@
   --role-metric-label-size: 15px;
 
   /* Owner dashboard — экран пульта управления внутри вкладки «Владелец» */
-  --dash-border: 1px solid var(--color-border);
+  --dash-gap-x: 32px;
+  --dash-gap-y: 20px;
   --dash-value-size: 26px;
   --dash-label-color: var(--color-text-muted);
   --dash-label-size: 14px;
@@ -178,8 +191,8 @@
   --dash-note-color: var(--color-text-muted);
 
   /* CalculatorSection — расчёт с открытой формулой */
-  --calc-border: 1px solid var(--color-border);
-  --calc-pad: 34px 30px 40px;
+  --calc-col-gap: 56px;
+  --calc-output-pad: 32px;
   --calc-field-gap: 22px;
   --calc-input-size: 22px;
   --calc-input-border: var(--color-border);
