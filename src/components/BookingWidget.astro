@@ -13,7 +13,7 @@
  * Кнопки без слушателей не кликаются, но список содержателен.
  */
 import { heroSchedule } from '../data/schedule';
-import { services, widgetHeading, widgetEmptyNote, widgetResetLabel } from '../data/widget';
+import { services, widgetHeading, widgetEmptyNote, widgetResetLabel, widgetHintNote } from '../data/widget';
 import { fitsAt } from '../lib/booking-store';
 
 function availableSlotsAtBuild(durationMin: number) {
@@ -61,13 +61,14 @@ const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
 		)}
 	</div>
 
-	<p class="w-confirm" id="w-confirm" aria-live="polite" hidden></p>
+	<p class="w-confirm is-hint" id="w-confirm" aria-live="polite">{widgetHintNote}</p>
 
 	<a href="#booking-widget" class="w-reset" id="w-reset">{widgetResetLabel}</a>
 </div>
 
 <script>
 	import { heroSchedule } from '../data/schedule';
+	import { widgetHintNote } from '../data/widget';
 	import { availableSlots, book, reset } from '../lib/booking-store';
 
 	const root = document.getElementById('booking-widget');
@@ -112,7 +113,8 @@ const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
 				return;
 			}
 			confirmEl.textContent = `Записал: ${label}, ${day}, ${detail.time}, кресло ${detail.chair}.`;
-			confirmEl.hidden = false;
+			confirmEl.classList.add('is-confirmed');
+			confirmEl.classList.remove('is-hint');
 			root.classList.add('is-booked');
 		});
 
@@ -123,8 +125,9 @@ const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
 
 		window.addEventListener('practika:reset', () => {
 			root.classList.remove('is-booked');
-			confirmEl.hidden = true;
-			confirmEl.textContent = '';
+			confirmEl.classList.remove('is-confirmed');
+			confirmEl.classList.add('is-hint');
+			confirmEl.textContent = widgetHintNote;
 			selectService(chips[0]);
 		});
 	}
@@ -173,27 +176,32 @@ const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
 	}
 
 	.w-slots {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+		gap: 10px;
 		min-height: 40px;
 	}
 
 	.w-slot {
 		font-size: var(--text-label-l);
-		border: 1px solid var(--color-accent-muted);
-		color: var(--color-accent);
-		background: var(--color-bg-page);
+		border: 1px solid var(--color-border);
+		color: var(--color-text);
+		background: var(--color-surface);
 		padding: 8px 14px;
 		border-radius: 3px;
+		text-align: center;
 		cursor: pointer;
-		transition: background var(--motion-fast), color var(--motion-fast);
+		transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
 	}
 
 	.w-slot:hover {
-		background: var(--color-accent);
-		color: var(--color-text-on-accent);
-		border-color: var(--color-accent);
+		border-color: var(--color-text);
+	}
+
+	@media (max-width: 900px) {
+		.w-slots {
+			grid-template-columns: repeat(2, 1fr);
+		}
 	}
 
 	.w-empty {
@@ -207,9 +215,14 @@ const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
 	}
 
 	.w-confirm {
+		font-size: var(--text-label-l);
+		color: var(--color-text-muted);
+		margin-top: 4px;
+	}
+
+	.w-confirm.is-confirmed {
 		font-size: 17px;
 		color: var(--color-text);
-		margin-top: 4px;
 	}
 
 	.w-reset {

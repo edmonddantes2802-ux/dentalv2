@@ -20,3 +20,4 @@ export const services: ServiceOption[] = [
 export const widgetHeading = 'Или запишитесь прямо здесь';
 export const widgetEmptyNote = 'Свободных окон под эту длительность сейчас нет.';
 export const widgetResetLabel = 'Сбросить демо';
+export const widgetHintNote = 'Выберите окно — запись появится в расписании и в ленте.';

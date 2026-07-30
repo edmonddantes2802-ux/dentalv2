@@ -131,6 +131,7 @@
   --feed-highlight-duration: 1400ms;
   --feed-highlight-width: 3px;
   --feed-highlight-color: var(--color-accent);
+  --feed-row-pad-l: calc(var(--feed-highlight-width) + 8px); /* жёлоб под inset-полосу, зарезервирован у всех строк */
   --feed-head-gap: 8px;
   --feed-head-margin: 16px;
   --feed-dot-size: 8px;
