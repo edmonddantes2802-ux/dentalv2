@@ -10,6 +10,11 @@
  * кресла × окон в дне − принятые). Когда ограничивает вместимость,
  * формула и подпись показывают именно это ограничение.
  *
+ * Загрузка кресел — второй результат, на который кресла влияют всегда,
+ * а не только при упоре в вместимость: сейчас = принятые / вместимость,
+ * после = (принятые + закрытые) / вместимость. Больше кресел — ниже
+ * загрузка (простой), меньше — потолок в 100%.
+ *
  * Без JS поля видны и работают как обычные number-инпуты (нативный
  * инкремент браузера), а расчёт и сетка уже показывают пример на
  * дефолтных значениях — их считает Astro на сборке, не браузер.
@@ -22,6 +27,8 @@ import {
 	calculatorCapacityCaption,
 	calculatorFormulaLead,
 	calculatorFormulaNote,
+	calculatorLoadLabel,
+	calculatorLoadLead,
 	calculatorSlotsPerDay,
 } from '../data/calculator';
 
@@ -32,18 +39,24 @@ const price = defaults.price;
 const lossPct = defaults.lossPct;
 
 const lostDay = (requests * lossPct) / 100;
-const freeDay = Math.max(0, chairs * calculatorSlotsPerDay - (requests - lostDay));
+const capacity = chairs * calculatorSlotsPerDay;
+const accepted = requests - lostDay;
+const freeDay = Math.max(0, capacity - accepted);
 const closedDay = Math.min(lostDay, freeDay);
 const capped = closedDay < lostDay;
 const week = Math.round(closedDay * 7);
 const month = Math.round(closedDay * 30 * price);
 const fill = Math.min(48, week);
 const cells = Array.from({ length: 48 }, (_, i) => i < fill);
+const loadNow = Math.round((accepted / capacity) * 100);
+const loadAfter = Math.round(((accepted + closedDay) / capacity) * 100);
 
 const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 const formula = capped
-	? `свободно ${fmt(freeDay)} из ${chairs * calculatorSlotsPerDay} окон × ${fmt(price)} ₽ × 30 дней`
+	? `свободно ${fmt(freeDay)} из ${capacity} окон × ${fmt(price)} ₽ × 30 дней`
 	: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
+const loadText = `${loadNow}% → ${loadAfter}%`;
+const loadFormula = `принимаем ${fmt(accepted)} из ${capacity} окон — ${loadNow}%, с закрытыми ${fmt(accepted + closedDay)} из ${capacity} — ${loadAfter}%`;
 const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 ---
@@ -89,8 +102,12 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 			<p>{calculatorGridCaption}</p>
 			<div class="sum" id="calc-sum">{sumText}</div>
 			<p id="calc-note">{sumNote}</p>
+			<p class="load">
+				{calculatorLoadLabel} <span class="mono-label" id="calc-load">{loadText}</span>
+			</p>
 			<div class="form">
 				<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
+				<b>{calculatorLoadLead}</b> <code id="calc-load-formula">{loadFormula}</code><br />
 				{calculatorFormulaNote}
 			</div>
 		</div>
@@ -109,6 +126,8 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		const sumEl = root.querySelector('#calc-sum');
 		const formulaEl = root.querySelector('#calc-formula');
 		const noteEl = root.querySelector('#calc-note');
+		const loadEl = root.querySelector('#calc-load');
+		const loadFormulaEl = root.querySelector('#calc-load-formula');
 		const slots = Number(root.dataset.slots);
 
 		const num = (el: HTMLInputElement | null) => Number(el?.value) || 0;
@@ -121,19 +140,26 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 			const lossPct = num(inputs.lossPct);
 			// Зеркало расчёта на сборке (фронтматтер выше) — менять синхронно
 			const lostDay = (requests * lossPct) / 100;
-			const freeDay = Math.max(0, chairs * slots - (requests - lostDay));
+			const capacity = chairs * slots;
+			const accepted = requests - lostDay;
+			const freeDay = Math.max(0, capacity - accepted);
 			const closedDay = Math.min(lostDay, freeDay);
 			const capped = closedDay < lostDay;
 			const month = Math.round(closedDay * 30 * price);
 			const fill = Math.min(48, Math.round(closedDay * 7));
+			const loadNow = Math.round((accepted / capacity) * 100);
+			const loadAfter = Math.round(((accepted + closedDay) / capacity) * 100);
 
 			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
 			if (sumEl) sumEl.textContent = `+ ${fmt(month)} ₽`;
 			if (formulaEl)
 				formulaEl.textContent = capped
-					? `свободно ${fmt(freeDay)} из ${chairs * slots} окон × ${fmt(price)} ₽ × 30 дней`
+					? `свободно ${fmt(freeDay)} из ${capacity} окон × ${fmt(price)} ₽ × 30 дней`
 					: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
 			if (noteEl) noteEl.textContent = (capped ? root.dataset.capNote : root.dataset.sumNote) ?? '';
+			if (loadEl) loadEl.textContent = `${loadNow}% → ${loadAfter}%`;
+			if (loadFormulaEl)
+				loadFormulaEl.textContent = `принимаем ${fmt(accepted)} из ${capacity} окон — ${loadNow}%, с закрытыми ${fmt(accepted + closedDay)} из ${capacity} — ${loadAfter}%`;
 		};
 
 		ids.forEach((id) => inputs[id]?.addEventListener('input', recalc));
@@ -270,6 +296,16 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		font-size: 16px;
 		color: var(--color-text-muted);
 		max-width: 32ch;
+	}
+
+	.load {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.load span {
+		color: var(--color-text);
 	}
 
 	.sum {

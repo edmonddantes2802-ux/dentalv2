@@ -34,4 +34,6 @@ export const calculatorSumCaption = 'Дополнительная выручка
 export const calculatorCapacityCaption =
 	'Упираетесь в вместимость: кресла закрывают не все потерянные обращения — дело уже не только в записи.';
 export const calculatorFormulaLead = 'Как считаем.';
+export const calculatorLoadLabel = 'Загрузка кресел:';
+export const calculatorLoadLead = 'Загрузка.';
 export const calculatorFormulaNote = `Ничего не подставляем от себя: все четыре числа задаёте вы. Вместимость считаем по расписанию сверху: ${calculatorSlotsPerDay} окон на кресло в день.`;
