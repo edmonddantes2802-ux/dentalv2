@@ -12,7 +12,7 @@
     "astro": "astro",
     "guard": "node scripts/guard.mjs",
     "guard:dist": "npm run build && node scripts/guard.mjs --dist",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "node scripts/setup-hooks.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
