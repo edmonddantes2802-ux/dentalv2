@@ -12,7 +12,7 @@
  * посчитанный на сборке той же функцией fitsAt(), что использует и клиент.
  * Кнопки без слушателей не кликаются, но список содержателен.
  */
-import { heroSchedule } from '../data/schedule';
+import { heroSchedule, scheduleCaption } from '../data/schedule';
 import { services, widgetHeading, widgetEmptyNote, widgetResetLabel, widgetHintNote } from '../data/widget';
 import { fitsAt } from '../lib/booking-store';
 
@@ -28,7 +28,7 @@ function availableSlotsAtBuild(durationMin: number) {
 
 const defaultService = services[0];
 const defaultSlots = availableSlotsAtBuild(defaultService.duration);
-const dayLabel = heroSchedule.caption.split(',')[0]?.toLowerCase() ?? '';
+const dayLabel = scheduleCaption.split(',')[0]?.toLowerCase() ?? '';
 ---
 
 <div class="widget" id="booking-widget" data-day={dayLabel}>

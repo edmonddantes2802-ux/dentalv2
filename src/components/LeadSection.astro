@@ -1,0 +1,253 @@
+---
+/**
+ * Секция заявки перед подвалом. Поля — в языке калькулятора: подпись
+ * сверху, рамочное поле на поднятой поверхности, акцентная рамка в фокусе.
+ *
+ * Отправка: fetch на серверный обработчик (server/), адрес приходит из
+ * переменной сборки PUBLIC_LEAD_ENDPOINT — в коде не захардкожен, дефолт
+ * '/api/lead' только для локальной связки. Против ботов — скрытое
+ * поле-ловушка и время с загрузки страницы: скрипт при старте пишет метку
+ * в hidden-поле, при отправке шлёт разницу (клиентские часы не сверяются
+ * с серверными). Сервер эти же проверки делает заново — клиентская
+ * валидация дублирует серверную, но не заменяет её.
+ *
+ * Без JS форма видна и осмысленна: кнопка заблокирована и объясняет, что
+ * нужен JavaScript; телефон остаётся рабочим каналом (он в шапке и в
+ * noscript-подсказке). Статусная строка резервирует высоту заранее —
+ * появление ответа не сдвигает раскладку.
+ */
+import {
+	leadEyebrow,
+	leadHeading,
+	leadSub,
+	leadFields,
+	leadSubmitLabel,
+	leadNoJsLabel,
+	leadSuccessNote,
+	leadSendingLabel,
+	leadErrorNote,
+	leadPrivacyNote,
+} from '../data/lead';
+
+const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '/api/lead';
+---
+
+<section class="section" id="lead">
+	<p class="section-eyebrow mono-label">{leadEyebrow}</p>
+	<h2>{leadHeading}</h2>
+	<p class="sub">{leadSub}</p>
+
+	<form
+		class="lead"
+		id="lead-form"
+		data-endpoint={endpoint}
+		data-sending={leadSendingLabel}
+		data-submit={leadSubmitLabel}
+		data-success={leadSuccessNote}
+		data-error={leadErrorNote}
+		novalidate
+	>
+		<div class="lf">
+			<label for="lead-name">{leadFields.name.label}</label>
+			<input
+				id="lead-name"
+				name="name"
+				type="text"
+				required
+				minlength="2"
+				maxlength="100"
+				autocomplete="name"
+				placeholder={leadFields.name.placeholder}
+			/>
+		</div>
+		<div class="lf">
+			<label for="lead-phone">{leadFields.phone.label}</label>
+			<input
+				id="lead-phone"
+				name="phone"
+				type="tel"
+				required
+				inputmode="tel"
+				autocomplete="tel"
+				pattern="\+?[\d\s()\-]{10,20}"
+				placeholder={leadFields.phone.placeholder}
+			/>
+		</div>
+		<div class="lf lf-wide">
+			<label for="lead-comment">{leadFields.comment.label}</label>
+			<textarea
+				id="lead-comment"
+				name="comment"
+				rows="3"
+				maxlength="500"
+				placeholder={leadFields.comment.placeholder}></textarea>
+		</div>
+
+		{/* Ловушка: люди поле не видят, боты заполняют */}
+		<div class="hp" aria-hidden="true">
+			<label for="lead-company">Не заполняйте это поле</label>
+			<input id="lead-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+		</div>
+		<input type="hidden" name="ts" id="lead-ts" value="" />
+
+		<div class="lead-act">
+			<button type="submit" class="btn" id="lead-btn" disabled>{leadNoJsLabel}</button>
+			<p class="lead-note">{leadPrivacyNote}</p>
+		</div>
+		<p class="lead-status" id="lead-status" role="status" aria-live="polite"></p>
+		<noscript>
+			<p class="lead-note">Скрипты отключены, форма не отправится. Позвоните — номер в шапке страницы.</p>
+		</noscript>
+	</form>
+</section>
+
+<script>
+	const form = document.getElementById('lead-form') as HTMLFormElement | null;
+	if (form) {
+		const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+		const btn = $('lead-btn') as unknown as HTMLButtonElement;
+		const statusEl = $('lead-status');
+		const tsEl = $('lead-ts');
+		const d = form.dataset;
+		let sent = false;
+
+		tsEl.value = String(Date.now());
+		btn.disabled = false;
+		btn.textContent = d.submit ?? '';
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (sent) return;
+			const name = $('lead-name').value.trim();
+			const phone = $('lead-phone').value.trim();
+			// Дублирует серверные правила (server/index.mjs), не заменяет их
+			if (name.length < 2 || name.length > 100 || !/^\+?\d{10,15}$/.test(phone.replace(/[\s()\-]/g, ''))) {
+				form.reportValidity();
+				return;
+			}
+			btn.disabled = true;
+			btn.textContent = d.sending ?? '';
+			statusEl.textContent = '';
+			try {
+				// Без заголовка Content-Type: сервер парсит тело сам, а простой
+				// запрос не требует CORS-preflight — минус лишний round trip
+				const res = await fetch(d.endpoint ?? '', {
+					method: 'POST',
+					body: JSON.stringify({
+						name,
+						phone,
+						comment: $('lead-comment').value.trim().slice(0, 500),
+						honeypot: $('lead-company').value,
+						ts: Date.now() - Number(tsEl.value),
+					}),
+				});
+				if (!res.ok) throw 0;
+				sent = true;
+				statusEl.textContent = d.success ?? '';
+				statusEl.classList.add('is-ok');
+			} catch {
+				statusEl.textContent = d.error ?? '';
+				btn.disabled = false;
+			}
+			btn.textContent = d.submit ?? '';
+		});
+	}
+</script>
+
+<style>
+	.lead {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--lead-field-gap);
+		margin-top: 36px;
+		max-width: var(--lead-max-w);
+	}
+
+	.lf label {
+		display: block;
+		font-size: 15px;
+		color: var(--color-text-muted);
+		margin-bottom: 8px;
+	}
+
+	.lf-wide {
+		grid-column: 1 / -1;
+	}
+
+	.lf input,
+	.lf textarea {
+		width: 100%;
+		font-size: 18px;
+		font-family: var(--font-body);
+		color: var(--color-text);
+		background: var(--lead-input-bg);
+		border: 1px solid var(--lead-input-border);
+		border-radius: 3px;
+		padding: 10px 14px;
+		transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+	}
+
+	.lf textarea {
+		resize: vertical;
+		min-height: 88px;
+	}
+
+	.lf input:focus,
+	.lf textarea:focus {
+		outline: 0;
+		border-color: var(--lead-input-focus);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--lead-input-focus) 12%, transparent);
+	}
+
+	.lf input:disabled,
+	.lf textarea:disabled {
+		opacity: 0.6;
+	}
+
+	/* Ловушка: уводим за экран, display:none боты замечают чаще */
+	.hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.lead-act {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		flex-wrap: wrap;
+	}
+
+	.lead-note {
+		font-size: var(--text-label-l);
+		color: var(--lead-note-color);
+		margin: 0;
+	}
+
+	.btn:disabled {
+		cursor: default;
+		opacity: 0.75;
+	}
+
+	/* Высота зарезервирована: появление текста не сдвигает подвал */
+	.lead-status {
+		grid-column: 1 / -1;
+		min-height: 1.62em;
+		margin: 0;
+		font-size: 17px;
+		color: var(--color-text-muted);
+	}
+
+	.lead-status.is-ok {
+		color: var(--color-text);
+	}
+
+	@media (max-width: 900px) {
+		.lead {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

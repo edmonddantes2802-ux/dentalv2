@@ -8,7 +8,10 @@
 <footer class="foot">
 	<div class="foot-sp" aria-hidden="true"></div>
 	<div class="fc">
-		<h3>ПРАКТИКА — демо-проект. Соберём такой под вашу нишу.</h3>
+		<div class="foot-cta">
+			<h3>ПРАКТИКА — демо-проект. Соберём такой под вашу нишу.</h3>
+			<a href="#lead" class="btn">Обсудить проект</a>
+		</div>
 		<p class="forma">
 			<b>ФОРМА</b>
 			AI-автоматизация<br />
@@ -37,6 +40,13 @@
 		gap: 30px;
 		flex-wrap: wrap;
 		align-items: flex-end;
+	}
+
+	.foot-cta {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 22px;
 	}
 
 	.fc h3 {

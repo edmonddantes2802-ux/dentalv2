@@ -17,7 +17,7 @@
  */
 import ScheduleBoard from './ScheduleBoard.astro';
 import { roleTabs, ownerDashboardMetrics, ownerDashboardNote } from '../data/roles';
-import { heroSchedule } from '../data/schedule';
+import { heroSchedule, scheduleCaption, scheduleNote } from '../data/schedule';
 ---
 
 <section class="section" id="roles">
@@ -73,8 +73,8 @@ import { heroSchedule } from '../data/schedule';
 							chairs={heroSchedule.chairs}
 							times={heroSchedule.times}
 							freeSlots={heroSchedule.freeSlots}
-							caption={heroSchedule.caption}
-							note={heroSchedule.note}
+							caption={scheduleCaption}
+							note={scheduleNote}
 						/>
 						<p class="dash-note">{ownerDashboardNote}</p>
 					</div>

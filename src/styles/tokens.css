@@ -211,6 +211,14 @@
   --calc-form-color: var(--color-text-muted);
   --calc-form-strong: var(--color-accent);
 
+  /* LeadSection — форма заявки, поля в языке калькулятора */
+  --lead-input-border: var(--color-border);
+  --lead-input-bg: var(--color-surface);
+  --lead-input-focus: var(--color-accent);
+  --lead-field-gap: 22px;
+  --lead-note-color: var(--color-text-muted);
+  --lead-max-w: 720px;
+
   /* SiteFooter */
   --footer-border: 1px solid var(--color-border);
   --footer-pad: 42px 30px 52px;

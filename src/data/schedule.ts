@@ -11,11 +11,13 @@ export interface ScheduleData {
 	times: string[];
 	/** Свободные окна: пары [индекс строки времени, индекс кресла], счёт с нуля */
 	freeSlots: [number, number][];
-	/** Подпись слева под сеткой */
-	caption: string;
-	/** Подпись справа под сеткой */
-	note: string;
 }
+
+/* Подписи под сеткой — отдельно от heroSchedule намеренно: объект целиком
+   попадает в клиентский бандл виджета записи, а подписи нужны только на
+   сборке. Свойства объекта бандлер не вырезает, отдельные экспорты — да. */
+export const scheduleCaption = 'Вторник, 12 марта';
+export const scheduleNote = '33 из 44 окон заняты';
 
 export const heroSchedule: ScheduleData = {
 	chairs: 4,
@@ -39,6 +41,4 @@ export const heroSchedule: ScheduleData = {
 		[8, 0],
 		[10, 3],
 	],
-	caption: 'Вторник, 12 марта',
-	note: '33 из 44 окон заняты',
 };

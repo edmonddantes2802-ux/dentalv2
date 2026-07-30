@@ -1,0 +1,12 @@
+{
+  "name": "dentalv2-lead-server",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.mjs"
+  }
+}

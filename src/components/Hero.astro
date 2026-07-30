@@ -4,7 +4,7 @@
  * Сетка — не иллюстрация, а сигнатура продукта.
  */
 import ScheduleBoard from './ScheduleBoard.astro';
-import { heroSchedule } from '../data/schedule';
+import { heroSchedule, scheduleCaption, scheduleNote } from '../data/schedule';
 ---
 
 <section class="hero">
@@ -17,15 +17,15 @@ import { heroSchedule } from '../data/schedule';
 		</p>
 		<div class="acts">
 			<a href="#zapis" class="btn">Посмотреть, как это работает</a>
-			<a href="#calc" class="btn btn-quiet">Посчитать загрузку</a>
+			<a href="#lead" class="btn btn-quiet">Обсудить свой проект</a>
 		</div>
 	</div>
 	<ScheduleBoard
 		chairs={heroSchedule.chairs}
 		times={heroSchedule.times}
 		freeSlots={heroSchedule.freeSlots}
-		caption={heroSchedule.caption}
-		note={heroSchedule.note}
+		caption={scheduleCaption}
+		note={scheduleNote}
 	/>
 </section>
 

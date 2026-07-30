@@ -1,0 +1,4 @@
+#!/bin/sh
+# Гейт ПРАКТИКИ перед коммитом. Ненулевой код выхода блокирует коммит.
+# Windows: Git for Windows исполняет хуки своим sh.exe, npm доступен из PATH.
+exec npm run guard
