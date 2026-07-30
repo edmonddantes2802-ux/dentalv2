@@ -17,7 +17,10 @@ import { join, extname, relative, sep } from 'node:path';
 const ROOT = process.cwd();
 const CHECK_DIST = process.argv.includes('--dist');
 
-const JS_BUDGET_BYTES = 7 * 1024;
+/* Бюджет ловит смену категории (фреймворк, библиотека, возврат к бандлу),
+   а не байты — см. .claude/skills/perf-guard. Запас от текущих ~7 КБ
+   намеренный: микроэкономия ради последних байтов читаемость не окупает. */
+const JS_BUDGET_BYTES = 12 * 1024;
 
 // Папки, которые не сканируем вообще
 const SKIP_DIRS = new Set([

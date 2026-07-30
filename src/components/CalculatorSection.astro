@@ -41,10 +41,9 @@ const fill = Math.min(48, week);
 const cells = Array.from({ length: 48 }, (_, i) => i < fill);
 
 const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
-const formula =
-	(capped
-		? `свободно ${fmt(freeDay)} из ${chairs * calculatorSlotsPerDay} окон`
-		: `${requests} обращения × ${lossPct}%`) + ` × ${fmt(price)} ₽ × 30 дней`;
+const formula = capped
+	? `свободно ${fmt(freeDay)} из ${chairs * calculatorSlotsPerDay} окон × ${fmt(price)} ₽ × 30 дней`
+	: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
 const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 ---
@@ -55,8 +54,8 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		class="calc"
 		id="calc-panel"
 		data-slots={calculatorSlotsPerDay}
-		data-note={calculatorSumCaption}
-		data-cap={calculatorCapacityCaption}
+		data-sum-note={calculatorSumCaption}
+		data-cap-note={calculatorCapacityCaption}
 	>
 		<div class="ci">
 			<p class="hint">
@@ -131,11 +130,10 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
 			if (sumEl) sumEl.textContent = `+ ${fmt(month)} ₽`;
 			if (formulaEl)
-				formulaEl.textContent =
-					(capped
-						? `свободно ${fmt(freeDay)} из ${chairs * slots} окон`
-						: `${requests} обращения × ${lossPct}%`) + ` × ${fmt(price)} ₽ × 30 дней`;
-			if (noteEl) noteEl.textContent = root.dataset[capped ? 'cap' : 'note']!;
+				formulaEl.textContent = capped
+					? `свободно ${fmt(freeDay)} из ${chairs * slots} окон × ${fmt(price)} ₽ × 30 дней`
+					: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
+			if (noteEl) noteEl.textContent = (capped ? root.dataset.capNote : root.dataset.sumNote) ?? '';
 		};
 
 		ids.forEach((id) => inputs[id]?.addEventListener('input', recalc));
