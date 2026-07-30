@@ -2,7 +2,15 @@
  * Данные секции «18:00 — расчёт». Правится руками без разработчика.
  * Значения по умолчанию используются и для серверного рендера примера
  * расчёта (без JS), и как стартовые value полей.
+ *
+ * Число окон в дне берётся из данных расписания первого экрана — та же
+ * сетка, которую посетитель видит сверху. Импорт живёт только на сборке:
+ * клиентский скрипт калькулятора этот файл не тянет.
  */
+import { heroSchedule } from './schedule';
+
+/** Окон на кресло в день — вместимость считается по расписанию сверху */
+export const calculatorSlotsPerDay = heroSchedule.times.length;
 
 export interface CalculatorField {
 	id: string;
@@ -23,6 +31,7 @@ export const calculatorFields: CalculatorField[] = [
 export const calculatorHint = 'Подставьте свои числа — расчёт пересчитается';
 export const calculatorGridCaption = 'Неделя окон. Закрашенные — те, что закрывает автоматизация.';
 export const calculatorSumCaption = 'Дополнительная выручка в месяц при ваших вводных.';
+export const calculatorCapacityCaption =
+	'Упираетесь в вместимость: кресла закрывают не все потерянные обращения — дело уже не только в записи.';
 export const calculatorFormulaLead = 'Как считаем.';
-export const calculatorFormulaNote =
-	'Ничего не подставляем от себя: все четыре числа задаёте вы. Последнее — единственное допущение, и его тоже видно.';
+export const calculatorFormulaNote = `Ничего не подставляем от себя: все четыре числа задаёте вы. Вместимость считаем по расписанию сверху: ${calculatorSlotsPerDay} окон на кресло в день.`;

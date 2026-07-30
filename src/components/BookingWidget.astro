@@ -49,7 +49,7 @@ const dayLabel = scheduleCaption.split(',')[0]?.toLowerCase() ?? '';
 		))}
 	</div>
 
-	<div class="w-slots" id="w-slots">
+	<div class="w-slots" id="w-slots" data-empty={widgetEmptyNote}>
 		{defaultSlots.length ? (
 			defaultSlots.map((slot) => (
 				<button type="button" class="w-slot mono-label" data-row={slot.row} data-col={slot.col}>
@@ -89,7 +89,7 @@ const dayLabel = scheduleCaption.split(',')[0]?.toLowerCase() ?? '';
 								`<button type="button" class="w-slot mono-label" data-row="${row}" data-col="${col}">${heroSchedule.times[row]} · кресло ${col + 1}</button>`
 						)
 						.join('')
-				: '<p class="w-empty">Свободных окон под эту длительность сейчас нет.</p>';
+				: `<p class="w-empty">${slotsBox.dataset.empty}</p>`;
 		};
 
 		const selectService = (chip: HTMLButtonElement) => {

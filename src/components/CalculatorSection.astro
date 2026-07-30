@@ -2,7 +2,13 @@
 /**
  * Секция «18:00 — расчёт»: четыре поля со степперами, формула на экране,
  * сетка из 48 ячеек «неделя окон». Без скрытых коэффициентов — все
- * четыре числа задаёт пользователь (CLAUDE.md, «Контент»).
+ * четыре числа задаёт пользователь, число окон в дне видно в расписании
+ * сверху (CLAUDE.md, «Контент»).
+ *
+ * Кресла задают физическую вместимость: закрыть можно не больше окон,
+ * чем свободно после уже принятых записей. Закрыто = мин(потеряно,
+ * кресла × окон в дне − принятые). Когда ограничивает вместимость,
+ * формула и подпись показывают именно это ограничение.
  *
  * Без JS поля видны и работают как обычные number-инпуты (нативный
  * инкремент браузера), а расчёт и сетка уже показывают пример на
@@ -13,28 +19,45 @@ import {
 	calculatorHint,
 	calculatorGridCaption,
 	calculatorSumCaption,
+	calculatorCapacityCaption,
 	calculatorFormulaLead,
 	calculatorFormulaNote,
+	calculatorSlotsPerDay,
 } from '../data/calculator';
 
 const defaults = Object.fromEntries(calculatorFields.map((f) => [f.id, f.value]));
+const chairs = defaults.chairs;
 const requests = defaults.requests;
 const price = defaults.price;
 const lossPct = defaults.lossPct;
 
 const lostDay = (requests * lossPct) / 100;
-const week = Math.round(lostDay * 7);
-const month = Math.round(lostDay * 30 * price);
+const freeDay = Math.max(0, chairs * calculatorSlotsPerDay - (requests - lostDay));
+const closedDay = Math.min(lostDay, freeDay);
+const capped = closedDay < lostDay;
+const week = Math.round(closedDay * 7);
+const month = Math.round(closedDay * 30 * price);
 const fill = Math.min(48, week);
 const cells = Array.from({ length: 48 }, (_, i) => i < fill);
 
-const formula = `${requests} обращения × ${lossPct}% × ${price.toLocaleString('ru-RU')} ₽ × 30 дней`;
+const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+const formula =
+	(capped
+		? `свободно ${fmt(freeDay)} из ${chairs * calculatorSlotsPerDay} окон`
+		: `${requests} обращения × ${lossPct}%`) + ` × ${fmt(price)} ₽ × 30 дней`;
 const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
+const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 ---
 
 <section class="section" id="calc">
 	<h2>Сколько окон вы закроете</h2>
-	<div class="calc" id="calc-panel">
+	<div
+		class="calc"
+		id="calc-panel"
+		data-slots={calculatorSlotsPerDay}
+		data-note={calculatorSumCaption}
+		data-cap={calculatorCapacityCaption}
+	>
 		<div class="ci">
 			<p class="hint">
 				Подставьте <em>свои числа</em> — расчёт пересчитается
@@ -66,7 +89,7 @@ const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 			</div>
 			<p>{calculatorGridCaption}</p>
 			<div class="sum" id="calc-sum">{sumText}</div>
-			<p>{calculatorSumCaption}</p>
+			<p id="calc-note">{sumNote}</p>
 			<div class="form">
 				<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
 				{calculatorFormulaNote}
@@ -86,22 +109,33 @@ const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 		const cells = grid ? Array.from(grid.children) as HTMLElement[] : [];
 		const sumEl = root.querySelector('#calc-sum');
 		const formulaEl = root.querySelector('#calc-formula');
+		const noteEl = root.querySelector('#calc-note');
+		const slots = Number(root.dataset.slots);
 
 		const num = (el: HTMLInputElement | null) => Number(el?.value) || 0;
+		const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 
 		const recalc = () => {
+			const chairs = num(inputs.chairs);
 			const requests = num(inputs.requests);
 			const price = num(inputs.price);
 			const lossPct = num(inputs.lossPct);
+			// Зеркало расчёта на сборке (фронтматтер выше) — менять синхронно
 			const lostDay = (requests * lossPct) / 100;
-			const week = Math.round(lostDay * 7);
-			const month = Math.round(lostDay * 30 * price);
-			const fill = Math.min(48, week);
+			const freeDay = Math.max(0, chairs * slots - (requests - lostDay));
+			const closedDay = Math.min(lostDay, freeDay);
+			const capped = closedDay < lostDay;
+			const month = Math.round(closedDay * 30 * price);
+			const fill = Math.min(48, Math.round(closedDay * 7));
 
 			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
-			if (sumEl) sumEl.textContent = `+ ${month.toLocaleString('ru-RU')} ₽`;
+			if (sumEl) sumEl.textContent = `+ ${fmt(month)} ₽`;
 			if (formulaEl)
-				formulaEl.textContent = `${requests} обращения × ${lossPct}% × ${price.toLocaleString('ru-RU')} ₽ × 30 дней`;
+				formulaEl.textContent =
+					(capped
+						? `свободно ${fmt(freeDay)} из ${chairs * slots} окон`
+						: `${requests} обращения × ${lossPct}%`) + ` × ${fmt(price)} ₽ × 30 дней`;
+			if (noteEl) noteEl.textContent = root.dataset[capped ? 'cap' : 'note']!;
 		};
 
 		ids.forEach((id) => inputs[id]?.addEventListener('input', recalc));
