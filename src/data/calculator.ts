@@ -22,9 +22,12 @@ export interface CalculatorField {
 }
 
 export const calculatorFields: CalculatorField[] = [
-	{ id: 'chairs', label: 'Кресел в клинике', value: 4, min: 1, max: 20, step: 1 },
-	{ id: 'requests', label: 'Обращений в день', value: 34, min: 1, max: 300, step: 1 },
-	{ id: 'price', label: 'Средний чек, ₽', value: 7400, min: 500, max: 50000, step: 100 },
+	/* Максимумы держат вводные в масштабе одной клиники: 12 кресел и
+	   100 обращений в день — уже большая практика, не сеть. Чек выше
+	   30 000 — цена отдельной работы, а не средний по приёмам. */
+	{ id: 'chairs', label: 'Кресел в клинике', value: 4, min: 1, max: 12, step: 1 },
+	{ id: 'requests', label: 'Обращений в день', value: 34, min: 1, max: 100, step: 1 },
+	{ id: 'price', label: 'Средний чек, ₽', value: 7400, min: 500, max: 30000, step: 100 },
 	{ id: 'lossPct', label: 'Сколько обращений теряется сейчас, %', value: 12, min: 0, max: 60, step: 1 },
 ];
 
@@ -40,7 +43,7 @@ export const calculatorNoLossNote =
 	'Потерь нет — возвращать нечего. Деньги в расчёте берутся только из потерянных обращений: поставьте свой реальный процент.';
 /** Появляется у поля чека, если ввели больше максимума. */
 export const calculatorPriceHint =
-	'Считаем средний чек по всем приёмам, не цену самой дорогой работы — держим его в пределах 50 000 ₽.';
+	'Считаем средний чек по всем приёмам, не цену самой дорогой работы — держим его в пределах 30 000 ₽.';
 export const calculatorFormulaLead = 'Как считаем.';
 export const calculatorLoadLabel = 'Загрузка кресел:';
 export const calculatorLoadLead = 'Загрузка.';
