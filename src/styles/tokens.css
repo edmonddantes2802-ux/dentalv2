@@ -191,27 +191,19 @@
   --dash-note-size: var(--text-label-l);
   --dash-note-color: var(--color-text-muted);
 
-  /* CalculatorSection — расчёт с открытой формулой */
-  --calc-col-gap: 56px;
-  --calc-output-pad: 32px;
-  --calc-field-gap: 22px;
-  --calc-input-size: 22px;
-  --calc-input-border: var(--color-border);
-  --calc-input-bg: var(--color-surface);
-  --calc-input-focus: var(--color-accent);
-  --calc-step-size: 44px;
-  --calc-step-color: var(--color-text-muted);
-  --calc-step-bg-hover: var(--color-accent);
-  --calc-hint-color: var(--color-text-muted);
-  --calc-hint-em-border: var(--color-accent-muted); /* декоративное подчёркивание, не текст — можно */
-  --calc-loss-gap: 3px;
-  --calc-loss-fill: var(--color-accent);
-  --calc-loss-empty-border: var(--color-border);
-  --calc-sum-size: 34px;
-  --calc-form-color: var(--color-text-muted);
-  --calc-form-strong: var(--color-accent);
+  /* LossesSection — чек-лист потерь на месте бывшего калькулятора */
+  --loss-max-w: 720px;
+  --loss-item-gap: 10px;
+  --loss-item-pad: 12px 16px;
+  --loss-item-border: var(--color-border);
+  --loss-item-bg: var(--color-surface);
+  --loss-box-size: 22px;
+  --loss-box-checked: var(--color-accent);
+  --loss-text-size: 17px;
+  --loss-result-gap: 28px;
+  --loss-fix-marker: var(--color-accent);
 
-  /* LeadSection — форма заявки, поля в языке калькулятора */
+  /* LeadSection — форма заявки, поля в том же рамочном языке */
   --lead-input-border: var(--color-border);
   --lead-input-bg: var(--color-surface);
   --lead-input-focus: var(--color-accent);

@@ -27,6 +27,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 const MIN_FILL_MS = 2000; // форма, заполненная быстрее, — бот
 const NAME_MAX = 100;
 const COMMENT_MAX = 500;
+const LOSSES_MAX = 700; // отмеченные пункты чек-листа, текстом через «; »
 
 /* Ограничение частоты по IP: в памяти, окно 10 минут */
 const RATE_WINDOW_MS = 10 * 60_000;
@@ -108,8 +109,9 @@ function validate(payload) {
   if (!/^\+?\d{10,15}$/.test(phone)) return null;
 
   const comment = String(payload.comment ?? '').trim().slice(0, COMMENT_MAX);
+  const losses = String(payload.losses ?? '').trim().slice(0, LOSSES_MAX);
 
-  return { name, phone, comment };
+  return { name, phone, comment, losses };
 }
 
 /** Бот-сигналы: отвечаем 200 и молча ничего не отправляем. */
@@ -120,12 +122,14 @@ function isBot(payload) {
   return false;
 }
 
-async function deliver({ name, phone, comment }) {
+async function deliver({ name, phone, comment, losses }) {
   const text = [
     'Заявка с ПРАКТИКИ',
     `Имя: ${name}`,
     `Телефон: ${phone}`,
     comment ? `Комментарий: ${comment}` : null,
+    // Пункты чек-листа приходят строкой через «; » — разворачиваем в список
+    losses ? `Узнали у себя:\n— ${losses.split('; ').join('\n— ')}` : null,
   ]
     .filter(Boolean)
     .join('\n');

@@ -1,0 +1,239 @@
+---
+/**
+ * Секция «Что вы теряете»: чек-лист из восьми узнаваемых потерь на месте
+ * бывшего калькулятора. Якорь #calc сохранён — он в навигации шапки.
+ *
+ * Никаких сумм, процентов и вычислений: пункт либо узнаётся, либо нет.
+ * С первой отметки под списком появляется результат — счётчик и список
+ * автоматизаций, привязанных к отмеченным пунктам (связь в data/losses.ts).
+ * Пока не отмечено ничего — приглашение отметить, пустого места нет.
+ *
+ * Отмеченные пункты пишутся текстом в скрытое поле формы заявки
+ * (#lead-losses в LeadSection) и уходят в Telegram вместе с именем
+ * и телефоном. Сервер валидирует и режет длину, как остальные поля.
+ *
+ * Без JS список читается целиком: чекбоксы задизейблены с сервера,
+ * вместо результата — текст про JavaScript. Скрипт включает чекбоксы
+ * и подменяет текст на приглашение.
+ */
+import {
+	lossItems,
+	lossesHeading,
+	lossesSub,
+	lossesInvite,
+	lossesNoJs,
+	lossesCountTemplate,
+	lossesCtaLabel,
+} from '../data/losses';
+---
+
+<section class="section" id="calc">
+	<h2>{lossesHeading}</h2>
+	<p class="sub">{lossesSub}</p>
+
+	<div class="losses" id="loss-root" data-invite={lossesInvite} data-count={lossesCountTemplate}>
+		<ul class="loss-list">
+			{lossItems.map((item) => (
+				<li>
+					<label class="loss-item">
+						<input
+							type="checkbox"
+							name="loss"
+							value={item.id}
+							data-text={item.text}
+							data-fix={item.fix}
+							disabled
+						/>
+						<span class="loss-box" aria-hidden="true"></span>
+						<span class="loss-text">{item.text}</span>
+					</label>
+				</li>
+			))}
+		</ul>
+
+		<div class="loss-result" role="status" aria-live="polite">
+			<p class="loss-invite" id="loss-invite">{lossesNoJs}</p>
+			<div id="loss-out" hidden>
+				<p class="loss-count" id="loss-count"></p>
+				<ul class="loss-fixes" id="loss-fixes"></ul>
+				<a class="btn" href="#lead">{lossesCtaLabel}</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	const root = document.getElementById('loss-root');
+	if (root) {
+		const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+		const inviteEl = document.getElementById('loss-invite');
+		const outEl = document.getElementById('loss-out');
+		const countEl = document.getElementById('loss-count');
+		const fixesEl = document.getElementById('loss-fixes');
+		const leadField = document.getElementById('lead-losses') as HTMLInputElement | null;
+		const template = root.dataset.count ?? '';
+
+		const sync = () => {
+			const picked = boxes.filter((b) => b.checked);
+			// Отмеченное уезжает в заявку читаемым текстом
+			if (leadField) leadField.value = picked.map((b) => b.dataset.text ?? '').join('; ');
+			if (inviteEl) inviteEl.hidden = picked.length > 0;
+			if (outEl) outEl.hidden = picked.length === 0;
+			if (!picked.length) return;
+			if (countEl)
+				countEl.textContent = template
+					.replace('%n', String(picked.length))
+					.replace('%t', String(boxes.length));
+			if (fixesEl)
+				fixesEl.replaceChildren(
+					...[...new Set(picked.map((b) => b.dataset.fix ?? ''))].map((fix) => {
+						const li = document.createElement('li');
+						li.textContent = fix;
+						return li;
+					})
+				);
+		};
+
+		boxes.forEach((b) => {
+			b.disabled = false;
+			b.addEventListener('change', sync);
+		});
+		if (inviteEl) inviteEl.textContent = root.dataset.invite ?? '';
+		sync();
+	}
+</script>
+
+<style>
+	.losses {
+		margin-top: 36px;
+		max-width: var(--loss-max-w);
+	}
+
+	.loss-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--loss-item-gap);
+	}
+
+	/* Пункт — в языке чипсов и полей: рамка, поднятая поверхность */
+	.loss-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 14px;
+		border: 1px solid var(--loss-item-border);
+		background: var(--loss-item-bg);
+		border-radius: 3px;
+		padding: var(--loss-item-pad);
+		cursor: pointer;
+		transition: border-color var(--motion-fast);
+	}
+
+	.loss-item:hover {
+		border-color: var(--color-text);
+	}
+
+	/* Чекбокс нативный, но невидимый: клавиатура и скринридеры работают,
+	   рисуется квадрат .loss-box рядом */
+	.loss-item input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	.loss-item input:disabled ~ .loss-text {
+		cursor: default;
+	}
+
+	.loss-box {
+		flex-shrink: 0;
+		width: var(--loss-box-size);
+		height: var(--loss-box-size);
+		margin-top: 3px;
+		border: 1px solid var(--loss-item-border);
+		border-radius: 2px;
+		background: var(--color-bg-page);
+		position: relative;
+		transition: background var(--motion-fast), border-color var(--motion-fast);
+	}
+
+	/* Галочка — две грани квадрата, без иконок и эмодзи */
+	.loss-box::after {
+		content: '';
+		position: absolute;
+		left: 7px;
+		top: 3px;
+		width: 6px;
+		height: 11px;
+		border: solid var(--color-text-on-accent);
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+		opacity: 0;
+	}
+
+	.loss-item input:checked ~ .loss-box {
+		background: var(--loss-box-checked);
+		border-color: var(--loss-box-checked);
+	}
+
+	.loss-item input:checked ~ .loss-box::after {
+		opacity: 1;
+	}
+
+	.loss-item input:focus-visible ~ .loss-box {
+		outline: var(--focus-ring-width) solid var(--focus-ring-color);
+		outline-offset: var(--focus-ring-offset);
+	}
+
+	.loss-item:has(input:checked) {
+		border-color: var(--loss-box-checked);
+	}
+
+	.loss-text {
+		font-size: var(--loss-text-size);
+		line-height: 1.5;
+	}
+
+	.loss-result {
+		margin-top: var(--loss-result-gap);
+	}
+
+	.loss-invite,
+	.loss-count {
+		font-size: var(--loss-text-size);
+		color: var(--color-text-muted);
+		max-width: 52ch;
+	}
+
+	.loss-count {
+		color: var(--color-text);
+	}
+
+	.loss-fixes {
+		list-style: none;
+		margin: 16px 0 24px;
+		padding: 0;
+		display: grid;
+		gap: 10px;
+	}
+
+	/* Маркер — закрашенная ячейка сетки, как занятое окно в расписании */
+	.loss-fixes li {
+		font-size: var(--loss-text-size);
+		color: var(--color-text-muted);
+		padding-left: 24px;
+		position: relative;
+	}
+
+	.loss-fixes li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 7px;
+		width: 12px;
+		height: 12px;
+		background: var(--loss-fix-marker);
+	}
+</style>

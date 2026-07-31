@@ -1,7 +1,11 @@
 ---
 /**
- * Секция заявки перед подвалом. Поля — в языке калькулятора: подпись
- * сверху, рамочное поле на поднятой поверхности, акцентная рамка в фокусе.
+ * Секция заявки перед подвалом. Поля в общем рамочном языке страницы:
+ * подпись сверху, поле на поднятой поверхности, акцентная рамка в фокусе.
+ *
+ * Скрытое поле losses заполняет скрипт чек-листа (LossesSection):
+ * отмеченные пункты уходят в Telegram текстом вместе с именем и
+ * телефоном. Сервер валидирует и режет длину так же, как комментарий.
  *
  * Отправка: fetch на серверный обработчик (server/), адрес приходит из
  * переменной сборки PUBLIC_LEAD_ENDPOINT — в коде не захардкожен, дефолт
@@ -89,6 +93,8 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '/api/lead';
 			<input id="lead-company" name="company" type="text" tabindex="-1" autocomplete="off" />
 		</div>
 		<input type="hidden" name="ts" id="lead-ts" value="" />
+		{/* Отмеченные пункты чек-листа потерь — пишет скрипт LossesSection */}
+		<input type="hidden" name="losses" id="lead-losses" value="" />
 
 		<div class="lead-act">
 			<button type="submit" class="btn" id="lead-btn" disabled>{leadNoJsLabel}</button>
@@ -137,6 +143,7 @@ const endpoint = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? '/api/lead';
 						name,
 						phone,
 						comment: $('lead-comment').value.trim().slice(0, 500),
+						losses: $('lead-losses').value.trim().slice(0, 700),
 						honeypot: $('lead-company').value,
 						ts: Date.now() - Number(tsEl.value),
 					}),

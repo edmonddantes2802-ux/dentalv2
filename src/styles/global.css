@@ -117,7 +117,7 @@
 
   /* Airy-секции: воздух вместо рамок и колонки времени под TimeRule.
      Использует BookingSection, FeedSection, AutomationsSection,
-     RolesSection, CalculatorSection. Исключение — DaySection
+     RolesSection, LossesSection. Исключение — DaySection
      («было / стало»): там время содержательно, сохраняет свою рамочную
      сетку с TimeRule и в этот класс не входит. */
   .section {
