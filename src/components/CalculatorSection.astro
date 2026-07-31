@@ -5,15 +5,20 @@
  * четыре числа задаёт пользователь, число окон в дне видно в расписании
  * сверху (CLAUDE.md, «Контент»).
  *
- * Кресла задают физическую вместимость: закрыть можно не больше окон,
- * чем свободно после уже принятых записей. Закрыто = мин(потеряно,
- * кресла × окон в дне − принятые). Когда ограничивает вместимость,
- * формула и подпись показывают именно это ограничение.
+ * Деньги считаются только от потерянных обращений: обращения × % потерь
+ * × чек × 30 — это жёсткий потолок, кресла поднять его не могут.
+ * Кресла дают лишь ограничение сверху: закрыто = мин(потеряно,
+ * вместимость − принятые). Когда ограничивает вместимость, сумма
+ * уменьшается и подпись говорит про вместимость.
  *
- * Загрузка кресел — второй результат, на который кресла влияют всегда,
- * а не только при упоре в вместимость: сейчас = принятые / вместимость,
- * после = (принятые + закрытые) / вместимость. Больше кресел — ниже
- * загрузка (простой), меньше — потолок в 100%.
+ * Два состояния без чисел (ноль в сумме не показываем никогда):
+ * противоречие — принятые не помещаются в окна (загрузка вышла бы
+ * за 100%), и нулевые потери — возвращать нечего. В обоих вместо
+ * суммы выводится сообщение.
+ *
+ * Загрузка кресел: сейчас = принятые / вместимость, после =
+ * (принятые + закрытые) / вместимость. Выше 100% не бывает —
+ * такие вводные уходят в состояние противоречия.
  *
  * Без JS поля видны и работают как обычные number-инпуты (нативный
  * инкремент браузера), а расчёт и сетка уже показывают пример на
@@ -25,6 +30,8 @@ import {
 	calculatorGridCaption,
 	calculatorSumCaption,
 	calculatorCapacityCaption,
+	calculatorOverflowTail,
+	calculatorNoLossNote,
 	calculatorFormulaLead,
 	calculatorFormulaNote,
 	calculatorLoadLabel,
@@ -38,15 +45,25 @@ const requests = defaults.requests;
 const price = defaults.price;
 const lossPct = defaults.lossPct;
 
+const plural = (n: number, one: string, few: string, many: string) => {
+	const m10 = n % 10;
+	const m100 = n % 100;
+	if (m100 >= 11 && m100 <= 14) return many;
+	if (m10 === 1) return one;
+	return m10 >= 2 && m10 <= 4 ? few : many;
+};
+
 const lostDay = (requests * lossPct) / 100;
 const capacity = chairs * calculatorSlotsPerDay;
 const accepted = requests - lostDay;
-const freeDay = Math.max(0, capacity - accepted);
-const closedDay = Math.min(lostDay, freeDay);
-const capped = closedDay < lostDay;
-const week = Math.round(closedDay * 7);
+const overflow = accepted >= capacity && requests > capacity;
+const noLoss = !overflow && lostDay === 0;
+const showResult = !overflow && !noLoss;
+const freeDay = capacity - accepted;
+const closedDay = showResult ? Math.min(lostDay, freeDay) : 0;
+const capped = showResult && closedDay < lostDay;
 const month = Math.round(closedDay * 30 * price);
-const fill = Math.min(48, week);
+const fill = showResult ? Math.min(48, Math.round(closedDay * 7)) : 0;
 const cells = Array.from({ length: 48 }, (_, i) => i < fill);
 const loadNow = Math.round((accepted / capacity) * 100);
 const loadAfter = Math.round(((accepted + closedDay) / capacity) * 100);
@@ -54,11 +71,16 @@ const loadAfter = Math.round(((accepted + closedDay) / capacity) * 100);
 const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 const formula = capped
 	? `свободно ${fmt(freeDay)} из ${capacity} окон × ${fmt(price)} ₽ × 30 дней`
-	: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
+	: `${requests} ${plural(requests, 'обращение', 'обращения', 'обращений')} × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
 const loadText = `${loadNow}% → ${loadAfter}%`;
 const loadFormula = `принимаем ${fmt(accepted)} из ${capacity} окон — ${loadNow}%, с закрытыми ${fmt(accepted + closedDay)} из ${capacity} — ${loadAfter}%`;
 const sumText = `+ ${month.toLocaleString('ru-RU')} ₽`;
 const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
+const msgText = overflow
+	? `${requests} ${plural(requests, 'обращение не помещается', 'обращения не помещаются', 'обращений не помещаются')} в ${capacity} ${plural(capacity, 'окно', 'окна', 'окон')} — ${calculatorOverflowTail}`
+	: noLoss
+		? calculatorNoLossNote
+		: '';
 ---
 
 <section class="section" id="calc">
@@ -69,6 +91,8 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		data-slots={calculatorSlotsPerDay}
 		data-sum-note={calculatorSumCaption}
 		data-cap-note={calculatorCapacityCaption}
+		data-overflow-tail={calculatorOverflowTail}
+		data-no-loss-note={calculatorNoLossNote}
 	>
 		<div class="ci">
 			<p class="hint">
@@ -100,14 +124,15 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 				))}
 			</div>
 			<p>{calculatorGridCaption}</p>
-			<div class="sum" id="calc-sum">{sumText}</div>
-			<p id="calc-note">{sumNote}</p>
-			<p class="load">
+			<p class="msg" id="calc-msg" hidden={showResult}>{msgText}</p>
+			<div class="sum" id="calc-sum" hidden={!showResult}>{sumText}</div>
+			<p id="calc-note" hidden={!showResult}>{sumNote}</p>
+			<p class="load" id="calc-load-p" hidden={overflow}>
 				{calculatorLoadLabel} <span class="mono-label" id="calc-load">{loadText}</span>
 			</p>
 			<div class="form">
-				<b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br />
-				<b>{calculatorLoadLead}</b> <code id="calc-load-formula">{loadFormula}</code><br />
+				<span id="calc-formula-row" hidden={!showResult}><b>{calculatorFormulaLead}</b> <code id="calc-formula">{formula}</code><br /></span>
+				<span id="calc-load-row" hidden={overflow}><b>{calculatorLoadLead}</b> <code id="calc-load-formula">{loadFormula}</code><br /></span>
 				{calculatorFormulaNote}
 			</div>
 		</div>
@@ -123,55 +148,101 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		);
 		const grid = root.querySelector('#calc-grid');
 		const cells = grid ? Array.from(grid.children) as HTMLElement[] : [];
-		const sumEl = root.querySelector('#calc-sum');
+		const sumEl = root.querySelector<HTMLElement>('#calc-sum');
+		const msgEl = root.querySelector<HTMLElement>('#calc-msg');
+		const formulaRow = root.querySelector<HTMLElement>('#calc-formula-row');
 		const formulaEl = root.querySelector('#calc-formula');
-		const noteEl = root.querySelector('#calc-note');
+		const noteEl = root.querySelector<HTMLElement>('#calc-note');
+		const loadP = root.querySelector<HTMLElement>('#calc-load-p');
+		const loadRow = root.querySelector<HTMLElement>('#calc-load-row');
 		const loadEl = root.querySelector('#calc-load');
 		const loadFormulaEl = root.querySelector('#calc-load-formula');
 		const slots = Number(root.dataset.slots);
 
-		const num = (el: HTMLInputElement | null) => Number(el?.value) || 0;
 		const fmt = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
-
-		const recalc = () => {
-			const chairs = num(inputs.chairs);
-			const requests = num(inputs.requests);
-			const price = num(inputs.price);
-			const lossPct = num(inputs.lossPct);
-			// Зеркало расчёта на сборке (фронтматтер выше) — менять синхронно
-			const lostDay = (requests * lossPct) / 100;
-			const capacity = chairs * slots;
-			const accepted = requests - lostDay;
-			const freeDay = Math.max(0, capacity - accepted);
-			const closedDay = Math.min(lostDay, freeDay);
-			const capped = closedDay < lostDay;
-			const month = Math.round(closedDay * 30 * price);
-			const fill = Math.min(48, Math.round(closedDay * 7));
-			const loadNow = Math.round((accepted / capacity) * 100);
-			const loadAfter = Math.round(((accepted + closedDay) / capacity) * 100);
-
-			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
-			if (sumEl) sumEl.textContent = `+ ${fmt(month)} ₽`;
-			if (formulaEl)
-				formulaEl.textContent = capped
-					? `свободно ${fmt(freeDay)} из ${capacity} окон × ${fmt(price)} ₽ × 30 дней`
-					: `${requests} обращения × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
-			if (noteEl) noteEl.textContent = (capped ? root.dataset.capNote : root.dataset.sumNote) ?? '';
-			if (loadEl) loadEl.textContent = `${loadNow}% → ${loadAfter}%`;
-			if (loadFormulaEl)
-				loadFormulaEl.textContent = `принимаем ${fmt(accepted)} из ${capacity} окон — ${loadNow}%, с закрытыми ${fmt(accepted + closedDay)} из ${capacity} — ${loadAfter}%`;
+		const plural = (n: number, one: string, few: string, many: string) => {
+			const m10 = n % 10;
+			const m100 = n % 100;
+			if (m100 >= 11 && m100 <= 14) return many;
+			if (m10 === 1) return one;
+			return m10 >= 2 && m10 <= 4 ? few : many;
+		};
+		// Пустое поле и число вне диапазона считаем по границе диапазона
+		const val = (id: string) => {
+			const el = inputs[id];
+			if (!el) return 0;
+			const n = Number(el.value);
+			const min = el.min ? Number(el.min) : 0;
+			const max = el.max ? Number(el.max) : Infinity;
+			return Number.isFinite(n) && n >= min ? Math.min(max, n) : min;
 		};
 
-		ids.forEach((id) => inputs[id]?.addEventListener('input', recalc));
+		const recalc = () => {
+			const chairs = val('chairs');
+			const requests = val('requests');
+			const price = val('price');
+			const lossPct = val('lossPct');
+			// Зеркало расчёта на сборке (фронтматтер выше) — менять синхронно
+			const lost = (requests * lossPct) / 100;
+			const capacity = chairs * slots;
+			const accepted = requests - lost;
+			const overflow = accepted >= capacity && requests > capacity;
+			const noLoss = !overflow && lost === 0;
+			const ok = !overflow && !noLoss;
+			const free = capacity - accepted;
+			const closed = ok ? Math.min(lost, free) : 0;
+			const capped = ok && closed < lost;
+			const month = Math.round(closed * 30 * price);
+			const fill = ok ? Math.min(48, Math.round(closed * 7)) : 0;
+			const loadNow = Math.round((accepted / capacity) * 100);
+			const loadAfter = Math.round(((accepted + closed) / capacity) * 100);
+
+			cells.forEach((cell, i) => cell.classList.toggle('is-lost', i < fill));
+			if (msgEl) {
+				msgEl.hidden = ok;
+				msgEl.textContent = overflow
+					? `${requests} ${plural(requests, 'обращение не помещается', 'обращения не помещаются', 'обращений не помещаются')} в ${capacity} ${plural(capacity, 'окно', 'окна', 'окон')} — ${root.dataset.overflowTail ?? ''}`
+					: noLoss
+						? root.dataset.noLossNote ?? ''
+						: '';
+			}
+			if (sumEl) {
+				sumEl.hidden = !ok;
+				sumEl.textContent = `+ ${fmt(month)} ₽`;
+			}
+			if (noteEl) {
+				noteEl.hidden = !ok;
+				noteEl.textContent = (capped ? root.dataset.capNote : root.dataset.sumNote) ?? '';
+			}
+			if (formulaRow) formulaRow.hidden = !ok;
+			if (formulaEl)
+				formulaEl.textContent = capped
+					? `свободно ${fmt(free)} из ${capacity} окон × ${fmt(price)} ₽ × 30 дней`
+					: `${requests} ${plural(requests, 'обращение', 'обращения', 'обращений')} × ${lossPct}% × ${fmt(price)} ₽ × 30 дней`;
+			if (loadP) loadP.hidden = overflow;
+			if (loadRow) loadRow.hidden = overflow;
+			if (loadEl) loadEl.textContent = `${loadNow}% → ${loadAfter}%`;
+			if (loadFormulaEl)
+				loadFormulaEl.textContent = `принимаем ${fmt(accepted)} из ${capacity} окон — ${loadNow}%, с закрытыми ${fmt(accepted + closed)} из ${capacity} — ${loadAfter}%`;
+		};
+
+		ids.forEach((id) => {
+			const el = inputs[id];
+			el?.addEventListener('input', recalc);
+			el?.addEventListener('change', () => {
+				el.value = String(val(id));
+				recalc();
+			});
+		});
 
 		root.querySelectorAll<HTMLButtonElement>('.st').forEach((btn) => {
 			btn.addEventListener('click', () => {
-				const target = inputs[btn.dataset.target ?? ''];
+				const id = btn.dataset.target ?? '';
+				const target = inputs[id];
 				if (!target) return;
-				const step = Number(btn.dataset.step);
-				const min = target.min ? Number(target.min) : -Infinity;
+				const min = target.min ? Number(target.min) : 0;
 				const max = target.max ? Number(target.max) : Infinity;
-				target.value = String(Math.min(max, Math.max(min, num(target) + step)));
+				target.value = String(Math.min(max, Math.max(min, val(id) + Number(btn.dataset.step))));
 				recalc();
 			});
 		});
@@ -296,6 +367,14 @@ const sumNote = capped ? calculatorCapacityCaption : calculatorSumCaption;
 		font-size: 16px;
 		color: var(--color-text-muted);
 		max-width: 32ch;
+	}
+
+	.co .msg {
+		margin: 18px 0 6px;
+		font-size: 17px;
+		color: var(--color-text);
+		max-width: 40ch;
+		line-height: 1.55;
 	}
 
 	.load {
